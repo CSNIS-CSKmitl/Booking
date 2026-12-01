@@ -43,7 +43,10 @@
 	let selectedBooking = $state<BookingDisplayItem | null>(null);
 	let isEditing = $state(false);
 	let editBookerName = $state("");
+	let isEditingNotes = $state(false);
+	let editNotes = $state("");
 	let isSaving = $state(false);
+	let isSavingNotes = $state(false);
 	let isDeleting = $state(false);
 
 	const isSelectedBookingPast = $derived.by(() => {
@@ -56,6 +59,33 @@
 		selectedBooking = booking;
 		isEditing = false;
 		editBookerName = booking.bookerName || "";
+		isEditingNotes = false;
+		editNotes = booking.detailLabel || "";
+	}
+
+	async function handleSaveNotes() {
+		if (!selectedBooking) return;
+		isSavingNotes = true;
+		try {
+			const res = await fetch(`/api/bookings/${selectedBooking.id}`, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ detailLabel: editNotes }),
+			});
+			if (!res.ok) {
+				const data = await res.json().catch(() => ({}));
+				throw new Error(data.message || "แก้ไขหมายเหตุไม่สำเร็จ");
+			}
+			selectedBooking.detailLabel = editNotes.trim();
+			isEditingNotes = false;
+			toast.success("แก้ไขหมายเหตุเรียบร้อยแล้ว");
+			window.location.reload();
+		} catch (err: any) {
+			console.error(err);
+			toast.error(err.message || "แก้ไขไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+		} finally {
+			isSavingNotes = false;
+		}
 	}
 
 	async function handleSaveBookerName() {
@@ -382,6 +412,44 @@
 						<p class="break-words font-medium">{selectedBooking.advisorName}</p>
 					</div>
 				{/if}
+				<div class="space-y-1.5 border-t border-border/60 pt-4">
+					<span class="text-[10px] font-bold uppercase tracking-wider text-foreground/55 flex items-center justify-between">
+						<span>รายละเอียดเพิ่มเติม</span>
+						{#if (isAdmin || (user && selectedBooking.bookerEmail === user.email)) && !isEditingNotes}
+							<button
+								type="button"
+								onclick={() => (isEditingNotes = true)}
+								class="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-[14px] normal-case tracking-normal"
+							>
+								แก้ไขหมายเหตุ
+							</button>
+						{/if}
+					</span>
+
+					{#if isEditingNotes}
+						<div class="space-y-2" transition:slide>
+							<textarea
+								bind:value={editNotes}
+								maxlength="500"
+								rows="3"
+								placeholder="ระบุหมายเหตุหรือสิ่งที่ต้องการเพิ่มเติม"
+								class="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-indigo-600 focus:border-indigo-600"
+							></textarea>
+							<div class="flex justify-end gap-2">
+								<button type="button" onclick={handleSaveNotes} disabled={isSavingNotes} class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg font-bold text-xs cursor-pointer">
+									{isSavingNotes ? "กำลังบันทึก..." : "บันทึก"}
+								</button>
+								<button type="button" onclick={() => { isEditingNotes = false; editNotes = selectedBooking?.detailLabel || ""; }} class="px-3 py-1.5 border border-border text-foreground/70 rounded-lg font-medium text-xs cursor-pointer">
+									ยกเลิก
+								</button>
+							</div>
+						</div>
+					{:else}
+						<p class="text-foreground/90 whitespace-pre-wrap font-medium">
+							{selectedBooking.detailLabel || "ไม่มีระบุหมายเหตุ"}
+						</p>
+					{/if}
+				</div>
 			</div>
 
 			<!-- Modal Footer -->
