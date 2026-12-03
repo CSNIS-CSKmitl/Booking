@@ -177,9 +177,25 @@ export function calculateDerivedState(
   let progressPercent = 0;
   let progressNote = "";
 
-  if (currentBooking.id === "empty" || !currentBooking.startEpoch) {
+  if (
+    bookingViewState === "idle" ||
+    currentBooking.id === "empty" ||
+    !currentBooking.startEpoch
+  ) {
     progressPercent = 0;
-    progressNote = "ห้องว่างและพร้อมใช้งาน";
+    const nextStart = nextBookings[0]?.startEpoch;
+    if (nextStart && nextStart > now) {
+      const minsUntilNext = Math.ceil((nextStart - now) / 60000);
+      if (minsUntilNext > 60) {
+        const hoursLeft = Math.floor(minsUntilNext / 60);
+        const remMins = minsUntilNext % 60;
+        progressNote = `ว่างอีก ${hoursLeft} ชม. ${remMins} นาที`;
+      } else {
+        progressNote = `ว่างอีก ${minsUntilNext} นาที`;
+      }
+    } else {
+      progressNote = "ห้องว่างและพร้อมใช้งาน";
+    }
   } else {
     const start = currentBooking.startEpoch;
     const end = currentBooking.endEpoch ?? now;
