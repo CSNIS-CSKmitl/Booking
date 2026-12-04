@@ -57,7 +57,7 @@
 	</Card.Root>
 
 	<!-- Tips -->
-	<Card.Root class="border-border bg-muted/50 p-4 rounded-xl">
+	<Card.Root class="border-border bg-muted/50 p-3.5 rounded-xl">
 		<Card.Header class="p-0 pb-1 flex flex-row items-center gap-1.5">
 			<HelpCircle class="h-3.5 w-3.5 text-muted-foreground/75" />
 			<Card.Title
@@ -66,8 +66,8 @@
 				คำแนะนำเพิ่มเติม
 			</Card.Title>
 		</Card.Header>
-		<Card.Content class="text-muted-foreground p-0 text-xs leading-relaxed">
-			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจองไว้ โปรดกดปุ่ม คืนห้องก่อนกำหนดเวลาที่จอง ในระบบ เพื่อสำหรับส่งต่อคิวจองห้องให้ผู้ที่มีความประสงค์ต้องการใช้ห้องคิวต่อไปได้รวดเร็วยิ่งขึ้น
+		<Card.Content class="text-muted-foreground p-0 text-[11px] leading-relaxed">
+			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจอง โปรดกดปุ่มคืนห้อง เพื่อส่งต่อคิวถัดไป
 		</Card.Content>
 	</Card.Root>
 </div>

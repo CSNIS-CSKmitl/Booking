@@ -100,13 +100,13 @@
 
 	<Card.Header class="p-0 space-y-4">
 		<div class="flex flex-wrap items-center justify-between gap-3">
-			<Badge variant={themeStyles.badgeVariant} class="w-fit gap-1.5 px-2.5 py-0.5 text-[9px] font-bold tracking-wider uppercase rounded">
+			<Badge variant={themeStyles.badgeVariant} class="w-fit gap-1.5 px-2.5 py-0.5 text-xs font-bold tracking-wider uppercase rounded">
 				<span class={cn('h-1.5 w-1.5 rounded-full transition-colors duration-350', themeStyles.dotColor)}></span>
 				{statusLabel}
 			</Badge>
 
 			{#if bookingViewState !== 'idle'}
-				<span class="font-mono text-xs font-bold text-muted-foreground bg-muted border border-border px-2 py-0.5 rounded">
+				<span class="font-mono text-sm font-bold text-muted-foreground bg-muted border border-border px-2.5 py-0.5 rounded">
 					{currentBooking.startTime} - {currentBooking.endTime}
 				</span>
 			{/if}
@@ -139,7 +139,7 @@
 	</Card.Header>
 
 	<Card.Content class="p-0 pt-4 space-y-1.5">
-		<div class="text-muted-foreground flex items-center justify-between text-[10px] font-bold">
+		<div class="text-muted-foreground flex items-center justify-between text-xs font-bold">
 			<span class="flex items-center gap-1">
 				{#if bookingViewState === 'idle'}
 					<CheckCircle2 class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-500" />
