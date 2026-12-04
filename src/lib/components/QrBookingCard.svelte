@@ -57,17 +57,17 @@
 	</Card.Root>
 
 	<!-- Tips -->
-	<Card.Root class="border-border bg-muted/50 p-3.5 rounded-xl">
-		<Card.Header class="p-0 pb-1 flex flex-row items-center gap-1.5">
-			<HelpCircle class="h-3.5 w-3.5 text-muted-foreground/75" />
+	<Card.Root class="border-amber-500/30 bg-amber-500/10 p-4 rounded-xl">
+		<Card.Header class="p-0 pb-1.5 flex flex-row items-center gap-2">
+			<HelpCircle class="h-4 w-4 text-amber-400 shrink-0" />
 			<Card.Title
-				class="text-muted-foreground text-xs font-bold tracking-wider uppercase font-['IBM_Plex_Sans_Thai',sans-serif]"
+				class="text-amber-400 text-sm font-bold tracking-wider uppercase font-['IBM_Plex_Sans_Thai',sans-serif]"
 			>
 				คำแนะนำเพิ่มเติม
 			</Card.Title>
 		</Card.Header>
-		<Card.Content class="text-muted-foreground p-0 text-[11px] leading-relaxed">
-			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจอง โปรดกดปุ่มคืนห้อง เพื่อส่งต่อคิวถัดไป
+		<Card.Content class="text-foreground/90 p-0 text-sm font-medium leading-relaxed">
+			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจอง โปรด<span class="font-bold text-amber-300">กดปุ่มคืนห้อง</span> เพื่อส่งต่อคิวถัดไป
 		</Card.Content>
 	</Card.Root>
 </div>
