@@ -26,11 +26,11 @@
 		</Card.Header>
 
 		<Card.Content
-			class="mx-auto rounded-lg border border-border bg-white p-2.5 shadow-xs mt-1 mb-1"
+			class="mx-auto rounded-lg border border-border bg-background p-2.5 shadow-xs mt-1 mb-1"
 		>
 			{#if qrCodeDataUrl}
 				<img
-					class="h-28 w-28 object-contain rounded-md"
+					class="h-28 w-28 object-contain rounded-md invert"
 					src={qrCodeDataUrl}
 					alt="QR code สำหรับจองห้อง"
 					loading="lazy"
