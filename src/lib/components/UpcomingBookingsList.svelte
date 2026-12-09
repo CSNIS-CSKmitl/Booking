@@ -13,7 +13,7 @@
 </script>
 
 <Card.Root
-	class="border-border bg-card p-5 rounded-xl flex flex-col gap-4 shadow-xs"
+	class="border-border bg-card p-4 rounded-xl flex flex-col gap-3 shadow-xs flex-1 min-h-0"
 >
 	<Card.Header class="p-0 flex flex-row items-center justify-between">
 		<h3
@@ -33,7 +33,7 @@
 	</Card.Header>
 
 	<Card.Content
-		class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-0 pr-1 max-h-[300px]"
+		class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-auto p-0 pr-1"
 	>
 		{#if upcomingBookings.length > 0}
 			<div class="space-y-3">

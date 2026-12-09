@@ -56,7 +56,7 @@
 		if (bookingViewState === 'idle') {
 			return {
 				card: 'border-border bg-card',
-				leftBorder: 'bg-emerald-500',
+				leftBorder: 'bg-emerald-400',
 				badgeVariant: 'success',
 				dotColor: 'bg-emerald-500',
 				progressBarColor: 'bg-emerald-500',
@@ -66,7 +66,7 @@
 		if (currentBooking.status === 'pending') {
 			return {
 				card: 'border-border bg-card',
-				leftBorder: 'bg-amber-500',
+				leftBorder: 'bg-amber-400',
 				badgeVariant: 'warning',
 				dotColor: 'bg-amber-500',
 				progressBarColor: 'bg-amber-500',
@@ -76,7 +76,7 @@
 		// Active & occupied
 		return {
 			card: 'border-border bg-card',
-			leftBorder: 'bg-rose-500',
+			leftBorder: 'bg-red-500',
 			badgeVariant: 'destructive',
 			dotColor: 'bg-rose-500',
 			progressBarColor: 'bg-rose-500',
@@ -100,7 +100,7 @@
 	)}
 >
 	<!-- Status left vertical stripe (solid color, no shadow) -->
-	<div class={cn('absolute inset-y-0 left-0 w-1.5 transition-colors duration-300', themeStyles.leftBorder)} aria-hidden="true"></div>
+	<div class={cn('absolute inset-y-0 left-0 w-2.5 transition-colors duration-300', themeStyles.leftBorder)} aria-hidden="true"></div>
 
 	<Card.Header class="p-0 space-y-4">
 		<div class="flex flex-wrap items-center justify-between gap-3">

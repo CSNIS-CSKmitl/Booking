@@ -53,10 +53,10 @@
 </svelte:head>
 
 <div
-	class="min-h-screen w-full bg-background text-foreground font-['IBM_Plex_Sans_Thai','Inter',sans-serif] antialiased transition-colors duration-300"
+	class="dark min-h-screen md:h-screen md:overflow-hidden w-full bg-background text-foreground font-['IBM_Plex_Sans_Thai','Inter',sans-serif] antialiased transition-colors duration-300"
 >
 	<div
-		class="mx-auto flex min-h-screen max-w-[1300px] flex-col gap-6 px-6 py-6 md:px-10 md:py-8"
+		class="mx-auto flex min-h-screen md:h-full max-w-[1300px] flex-col gap-4 px-5 py-4 md:px-7 md:py-4"
 	>
 		<!-- 1. Header -->
 		<RoomHeader
@@ -69,10 +69,10 @@
 
 		<!-- 2. Main Grid Layout -->
 		<main
-			class="grid flex-1 min-h-0 gap-6 grid-cols-1 md:grid-cols-[1.6fr_0.7fr] items-start"
+			class="grid flex-1 min-h-0 gap-4 grid-cols-1 md:grid-cols-[1.65fr_0.75fr] items-stretch"
 		>
 			<!-- Left column: Active Booking Card & Queue List -->
-			<div class="flex flex-col gap-6 min-h-0">
+			<div class="flex flex-col gap-4 min-h-0">
 				{#if flow.loading}
 					<div class="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4 animate-pulse" aria-busy="true" aria-label="กำลังโหลดสถานะห้อง">
 						<div class="flex items-center justify-between">
@@ -119,7 +119,7 @@
 			</div>
 
 			<!-- Right column: QR Booking Widget -->
-			<div class="md:sticky md:top-12">
+			<div class="min-h-0">
 				<QrBookingCard qrCodeDataUrl={flow.qrCodeDataUrl} />
 			</div>
 		</main>
