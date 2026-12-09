@@ -16,11 +16,11 @@
 	>
 		<Card.Header class="flex flex-col gap-1 p-0">
 			<Card.Title
-				class="text-foreground text-base font-bold tracking-tight flex items-center justify-center gap-1.5 font-['IBM_Plex_Sans_Thai',sans-serif]"
+				class="text-foreground text-lg font-bold tracking-tight flex items-center justify-center gap-1.5 font-['IBM_Plex_Sans_Thai',sans-serif]"
 			>
 				ต้องการจองห้องนี้?
 			</Card.Title>
-			<Card.Description class="text-muted-foreground text-xs">
+			<Card.Description class="text-foreground/85 text-sm">
 				สแกน QR Code ด้วยอุปกรณ์ของคุณเพื่อเข้าสู่ระบบจอง
 			</Card.Description>
 		</Card.Header>
@@ -49,7 +49,7 @@
 
 		<Card.Footer class="justify-center p-0">
 			<div
-				class="text-[9px] font-bold tracking-wider text-muted-foreground uppercase"
+				class="text-xs font-bold tracking-wider text-foreground/85 uppercase"
 			>
 				Scan to Reserve
 			</div>
@@ -59,14 +59,14 @@
 	<!-- Tips -->
 	<Card.Root class="border-border bg-muted/50 p-4 rounded-xl">
 		<Card.Header class="p-0 pb-1 flex flex-row items-center gap-1.5">
-			<HelpCircle class="h-3.5 w-3.5 text-muted-foreground/75" />
+			<HelpCircle class="h-4 w-4 text-foreground/85" />
 			<Card.Title
-				class="text-muted-foreground text-xs font-bold tracking-wider uppercase font-['IBM_Plex_Sans_Thai',sans-serif]"
+				class="text-foreground/90 text-sm font-bold tracking-wider uppercase font-['IBM_Plex_Sans_Thai',sans-serif]"
 			>
 				คำแนะนำเพิ่มเติม
 			</Card.Title>
 		</Card.Header>
-		<Card.Content class="text-muted-foreground p-0 text-xs leading-relaxed">
+		<Card.Content class="text-foreground/85 p-0 text-sm leading-relaxed">
 			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจองไว้ โปรดกดปุ่ม คืนห้องก่อนกำหนดเวลาที่จอง ในระบบ เพื่อสำหรับส่งต่อคิวจองห้องให้ผู้ที่มีความประสงค์ต้องการใช้ห้องคิวต่อไปได้รวดเร็วยิ่งขึ้น
 		</Card.Content>
 	</Card.Root>

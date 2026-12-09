@@ -12,8 +12,8 @@
 
 	const pocketbaseUrl = env.PUBLIC_POCKETBASE_URL || "";
 	const currentRoomId = page.params.roomId;
-	const defaultRoomName = "CONFERENCE ROOM 01";
-	const defaultRoomLocation = "อาคารอเนกประสงค์ ชั้น 3";
+	const defaultRoomName = "Unknown";
+	const defaultRoomLocation = "Unknown";
 	const defaultBookingUrl = "https://example.com/book-room";
 
 	const flow = new RoomFlow();

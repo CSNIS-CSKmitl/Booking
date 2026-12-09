@@ -51,6 +51,7 @@
 		badgeVariant: Variant;
 		dotColor: string;
 		progressBarColor: string;
+		timeBadge: string;
 	}>(() => {
 		if (bookingViewState === 'idle') {
 			return {
@@ -59,6 +60,7 @@
 				badgeVariant: 'success',
 				dotColor: 'bg-emerald-500',
 				progressBarColor: 'bg-emerald-500',
+				timeBadge: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/40',
 			};
 		}
 		if (currentBooking.status === 'pending') {
@@ -68,6 +70,7 @@
 				badgeVariant: 'warning',
 				dotColor: 'bg-amber-500',
 				progressBarColor: 'bg-amber-500',
+				timeBadge: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/40',
 			};
 		}
 		// Active & occupied
@@ -77,6 +80,7 @@
 			badgeVariant: 'destructive',
 			dotColor: 'bg-rose-500',
 			progressBarColor: 'bg-rose-500',
+			timeBadge: 'text-rose-700 dark:text-rose-300 bg-rose-500/15 border-rose-500/40',
 		};
 	});
 
@@ -100,13 +104,13 @@
 
 	<Card.Header class="p-0 space-y-4">
 		<div class="flex flex-wrap items-center justify-between gap-3">
-			<Badge variant={themeStyles.badgeVariant} class="w-fit gap-1.5 px-2.5 py-0.5 text-[9px] font-bold tracking-wider uppercase rounded">
-				<span class={cn('h-1.5 w-1.5 rounded-full transition-colors duration-350', themeStyles.dotColor)}></span>
+			<Badge variant={themeStyles.badgeVariant} class="w-fit gap-1.5 px-3 py-1 text-xs font-bold tracking-wider uppercase rounded">
+				<span class={cn('h-2 w-2 rounded-full transition-colors duration-350', themeStyles.dotColor)}></span>
 				{statusLabel}
 			</Badge>
 
 			{#if bookingViewState !== 'idle'}
-				<span class="font-mono text-xs font-bold text-muted-foreground bg-muted border border-border px-2 py-0.5 rounded">
+				<span class={cn('font-mono text-base md:text-lg font-bold border px-3 py-1 rounded-md', themeStyles.timeBadge)}>
 					{currentBooking.startTime} - {currentBooking.endTime}
 				</span>
 			{/if}
@@ -124,13 +128,13 @@
 			{#if bookingViewState !== 'idle'}
 				<div class="flex flex-wrap gap-x-5 gap-y-1 pt-0.5">
 					{#if currentBooking.detailLabel && currentBooking.detailLabel !== '-'}
-						<div class="text-muted-foreground flex items-center gap-1.5 text-xs md:text-sm font-medium">
-							<Clock class="h-3.5 w-3.5" />
+						<div class="text-foreground/85 flex items-center gap-1.5 text-sm md:text-base font-medium">
+							<Clock class="h-4 w-4" />
 							<span>{currentBooking.detailLabel}</span>
 						</div>
 					{/if}
-					<div class="text-muted-foreground flex items-center gap-1.5 text-xs md:text-sm font-medium">
-						<Users class="h-3.5 w-3.5" />
+					<div class="text-foreground/85 flex items-center gap-1.5 text-sm md:text-base font-medium">
+						<Users class="h-4 w-4" />
 						<span>{displayBooker}</span>
 					</div>
 				</div>
@@ -139,16 +143,16 @@
 	</Card.Header>
 
 	<Card.Content class="p-0 pt-4 space-y-1.5">
-		<div class="text-muted-foreground flex items-center justify-between text-[10px] font-bold">
-			<span class="flex items-center gap-1">
+		<div class="text-foreground/85 flex items-center justify-between text-xs md:text-sm font-bold">
+			<span class="flex items-center gap-1.5">
 				{#if bookingViewState === 'idle'}
-					<CheckCircle2 class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-500" />
+					<CheckCircle2 class="h-4 w-4 text-emerald-600 dark:text-emerald-500" />
 				{:else}
-					<ShieldAlert class="h-3.5 w-3.5 text-muted-foreground" />
+					<ShieldAlert class="h-4 w-4 text-foreground/85" />
 				{/if}
 				{progressNote}
 			</span>
-			<span class="text-foreground/80 font-mono tabular-nums">{progressPercent}%</span>
+			<span class="text-foreground font-mono tabular-nums">{progressPercent}%</span>
 		</div>
 		<div class="relative w-full bg-muted dark:bg-background rounded-full h-1.5 overflow-hidden border border-border/40">
 			<div
