@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { env } from "$env/dynamic/public";
-	import RoomHeader from "$lib/components/RoomHeader.svelte";
-	import ActiveBookingCard from "$lib/components/ActiveBookingCard.svelte";
-	import UpcomingBookingsList from "$lib/components/UpcomingBookingsList.svelte";
-	import QrBookingCard from "$lib/components/QrBookingCard.svelte";
+	import RoomHeader from "$lib/components/room/RoomHeader.svelte";
+	import ActiveBookingCard from "$lib/components/room/ActiveBookingCard.svelte";
+	import UpcomingBookingsList from "$lib/components/room/UpcomingBookingsList.svelte";
+	import QrBookingCard from "$lib/components/room/QrBookingCard.svelte";
 	import { page } from "$app/state";
 
 	// Import Svelte 5 Flow Controller
