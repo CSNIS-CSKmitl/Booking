@@ -50,14 +50,14 @@
 							<div
 								class="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-0.5 text-base text-foreground/85"
 							>
-								{#if roomLocation}
+								<!-- {#if roomLocation}
 									<div class="flex items-center gap-1.5">
 										<MapPin class="h-4 w-4 text-foreground/85" />
 										<span class="truncate"
 											>{roomLocation}</span
 										>
 									</div>
-								{/if}
+								{/if} -->
 								{#if booking.bookerName || booking.bookerEmail || booking.booker_email}
 									<div class="flex items-center gap-1.5">
 										<Users class="h-4 w-4 text-foreground/85" />

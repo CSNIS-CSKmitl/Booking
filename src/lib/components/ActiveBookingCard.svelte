@@ -100,23 +100,23 @@
 	)}
 >
 	<!-- Status left vertical stripe (solid color, no shadow) -->
-	<div class={cn('absolute inset-y-0 left-0 w-2.5 transition-colors duration-300', themeStyles.leftBorder)} aria-hidden="true"></div>
+	<div class={cn('absolute inset-y-0 left-0 w-4.5 transition-colors duration-300', themeStyles.leftBorder)} aria-hidden="true"></div>
 
-	<Card.Header class="p-0 space-y-4">
+	<Card.Header class="p-0 space-y-2">
 		<div class="flex flex-wrap items-center justify-between gap-3">
-			<Badge variant={themeStyles.badgeVariant} class="w-fit gap-1.5 px-3 py-1 text-xs font-bold tracking-wider uppercase rounded">
+			<!-- <Badge variant={themeStyles.badgeVariant} class="w-fit gap-1.5 px-3 py-1 text-xs font-bold tracking-wider uppercase rounded">
 				<span class={cn('h-2 w-2 rounded-full transition-colors duration-350', themeStyles.dotColor)}></span>
 				{statusLabel}
-			</Badge>
+			</Badge> -->
 
 			{#if bookingViewState !== 'idle'}
-				<span class={cn('font-mono text-base md:text-lg font-bold border px-3 py-1 rounded-md', themeStyles.timeBadge)}>
+				<span class={cn('font-mono text-base md:text-lg font-bold border px-3  rounded-md', themeStyles.timeBadge)}>
 					{currentBooking.startTime} - {currentBooking.endTime}
 				</span>
 			{/if}
 		</div>
 
-		<div class="space-y-2">
+		<div class="space-y-1">
 			<h2 class="text-2xl md:text-3xl leading-tight font-bold tracking-tight text-foreground font-['IBM_Plex_Sans_Thai','Inter',sans-serif]">
 				{#if bookingViewState === 'idle'}
 					<span class="text-emerald-600 dark:text-emerald-500 font-bold">ว่าง</span>
@@ -128,12 +128,12 @@
 			{#if bookingViewState !== 'idle'}
 				<div class="flex flex-wrap gap-x-5 gap-y-1 pt-0.5">
 					{#if currentBooking.detailLabel && currentBooking.detailLabel !== '-'}
-						<div class="text-foreground/85 flex items-center gap-1.5 text-sm md:text-base font-medium">
+						<div class="text-foreground/85 flex items-center gap-1.5 text-md md:text-base font-medium">
 							<Clock class="h-4 w-4" />
 							<span>{currentBooking.detailLabel}</span>
 						</div>
 					{/if}
-					<div class="text-foreground/85 flex items-center gap-1.5 text-sm md:text-base font-medium">
+					<div class="text-foreground/85 flex items-center gap-1.5 text-xl xl:text-base font-medium">
 						<Users class="h-4 w-4" />
 						<span>{displayBooker}</span>
 					</div>
@@ -144,12 +144,12 @@
 
 	<Card.Content class="p-0 pt-4 space-y-1.5">
 		<div class="text-foreground/85 flex items-center justify-between text-xs md:text-sm font-bold">
-			<span class="flex items-center gap-1.5">
-				{#if bookingViewState === 'idle'}
+			<span class="flex items-center gap-1.5 text-xl">
+				<!-- {#if bookingViewState === 'idle'}
 					<CheckCircle2 class="h-4 w-4 text-emerald-600 dark:text-emerald-500" />
 				{:else}
 					<ShieldAlert class="h-4 w-4 text-foreground/85" />
-				{/if}
+				{/if} -->
 				{progressNote}
 			</span>
 			<span class="text-foreground font-mono tabular-nums">{progressPercent}%</span>

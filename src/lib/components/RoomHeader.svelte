@@ -27,7 +27,7 @@
 		>
 			{roomName}
 		</h1>
-		<div class="flex flex-wrap items-center gap-2 text-xs md:text-sm font-medium text-muted-foreground">
+		<div class="flex flex-wrap items-center gap-2 text-md md:text-md font-medium text-muted-foreground">
 			<span>{roomLocation}</span>
 		</div>
 	</div>
