@@ -17,15 +17,15 @@
 >
 	<Card.Header class="p-0 flex flex-row items-center justify-between">
 		<h3
-			class="text-foreground/85 text-sm font-bold tracking-wider uppercase flex items-center gap-1.5 font-['IBM_Plex_Sans_Thai',sans-serif]"
+			class="text-foreground/85 text-base font-bold tracking-wider uppercase flex items-center gap-2 font-['IBM_Plex_Sans_Thai',sans-serif]"
 		>
-			<CalendarDays class="h-4 w-4 text-foreground/85" />
+			<CalendarDays class="h-5 w-5 text-foreground/85" />
 			คิวถัดไปในวันนี้
 		</h3>
 		{#if upcomingBookings.length > 0}
 			<Badge
 				variant="secondary"
-				class="bg-muted text-foreground border border-border text-xs font-bold"
+				class="bg-muted text-foreground border border-border text-sm font-bold px-2.5 py-0.5"
 			>
 				{upcomingBookings.length} คิว
 			</Badge>
@@ -41,26 +41,26 @@
 					<div
 						class="bg-muted/40 border border-border hover:bg-accent/40 transition-colors duration-200 flex items-center justify-between gap-4 rounded-lg px-4 py-3"
 					>
-						<div class="min-w-0 flex-1 space-y-1">
+						<div class="min-w-0 flex-1 space-y-1.5">
 							<p
-								class="truncate text-base font-bold text-foreground font-['IBM_Plex_Sans_Thai',sans-serif] tracking-tight"
+								class="truncate text-lg font-bold text-foreground font-['IBM_Plex_Sans_Thai',sans-serif] tracking-tight"
 							>
 								{booking.title}
 							</p>
 							<div
-								class="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-0.5 text-sm text-foreground/85"
+								class="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-0.5 text-base text-foreground/85"
 							>
 								{#if roomLocation}
-									<div class="flex items-center gap-1">
-										<MapPin class="h-3.5 w-3.5 text-foreground/85" />
+									<div class="flex items-center gap-1.5">
+										<MapPin class="h-4 w-4 text-foreground/85" />
 										<span class="truncate"
 											>{roomLocation}</span
 										>
 									</div>
 								{/if}
 								{#if booking.bookerName || booking.bookerEmail || booking.booker_email}
-									<div class="flex items-center gap-1">
-										<Users class="h-3.5 w-3.5 text-foreground/85" />
+									<div class="flex items-center gap-1.5">
+										<Users class="h-4 w-4 text-foreground/85" />
 										<span class="truncate">
 											{booking.bookerName ||
 												booking.bookerEmail ||
@@ -73,9 +73,9 @@
 						<div class="flex flex-col items-end">
 							<Badge
 								variant="outline"
-								class="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300 font-mono text-sm font-bold px-2.5 py-1 rounded flex items-center gap-1.5"
+								class="border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300 font-mono text-base font-bold px-3 py-1.5 rounded flex items-center gap-2"
 							>
-								<Clock class="h-4 w-4" />
+								<Clock class="h-5 w-5" />
 								{booking.startTime} - {booking.endTime}
 							</Badge>
 						</div>
@@ -84,7 +84,7 @@
 			</div>
 		{:else}
 			<div
-				class="border-border border-dashed bg-muted/50 rounded-lg border-2 px-4 py-10 text-center text-foreground/85 text-sm flex flex-col items-center justify-center space-y-1.5"
+				class="border-border border-dashed bg-muted/50 rounded-lg border-2 px-4 py-10 text-center text-foreground/85 text-base flex flex-col items-center justify-center space-y-1.5"
 			>
 				<CalendarDays class="h-6 w-6 text-foreground/85" />
 				<p class="font-semibold text-foreground">
