@@ -3,7 +3,7 @@
 	import PocketBase from "pocketbase";
 	import { env } from "$env/dynamic/public";
 	import { page } from "$app/state";
-	import Topbar from "$lib/components/Topbar.svelte";
+	import Topbar from "$lib/components/layout/Topbar.svelte";
 	import { authenticatePbFromCookie } from "$lib/pocketbase";
 
 	// Import modular components

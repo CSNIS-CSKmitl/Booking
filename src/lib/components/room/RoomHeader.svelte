@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AdminLink from '$lib/components/AdminLink.svelte';
+	import AdminLink from '$lib/components/layout/AdminLink.svelte';
 	interface Props {
 		roomName?: string;
 		roomLocation?: string;

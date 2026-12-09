@@ -3,11 +3,11 @@
 	import { version } from '$app/environment';
 	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
-	import Topbar from '$lib/components/Topbar.svelte';
+	import Topbar from '$lib/components/layout/Topbar.svelte';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '$lib/components/ui/sonner';
-	import LegalConsent from '$lib/components/LegalConsent.svelte';
-	import AnnouncementCenter from '$lib/components/AnnouncementCenter.svelte';
+	import LegalConsent from '$lib/components/legal/LegalConsent.svelte';
+	import AnnouncementCenter from '$lib/components/layout/AnnouncementCenter.svelte';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 

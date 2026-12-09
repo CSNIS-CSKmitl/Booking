@@ -2,7 +2,7 @@
 	import * as Select from "$lib/components/ui/select";
 	import { Button } from "$lib/components/ui/button";
 	import { CalendarPlus } from "@lucide/svelte";
-	import ThemeToggle from "$lib/components/ThemeToggle.svelte";
+	import ThemeToggle from "$lib/components/layout/ThemeToggle.svelte";
 	import type { Room } from "$lib/types";
 
 	let {

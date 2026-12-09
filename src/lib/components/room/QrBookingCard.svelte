@@ -16,13 +16,11 @@
 	>
 		<Card.Header class="flex flex-col gap-1 p-0">
 			<Card.Title
-				class="text-foreground text-lg font-bold tracking-tight flex items-center justify-center gap-1.5 font-['IBM_Plex_Sans_Thai',sans-serif]"
+				class="text-foreground text-xl font-bold tracking-tight flex items-center justify-center gap-1.5 font-['IBM_Plex_Sans_Thai',sans-serif] gap-y-2"
 			>
 				ต้องการจองห้องนี้?
 			</Card.Title>
-			<Card.Description class="text-foreground/85 text-sm">
-				สแกน QR Code ด้วยอุปกรณ์ของคุณเพื่อเข้าสู่ระบบจอง
-			</Card.Description>
+
 		</Card.Header>
 
 		<Card.Content
@@ -30,7 +28,7 @@
 		>
 			{#if qrCodeDataUrl}
 				<img
-					class="h-28 w-28 object-contain rounded-md invert"
+					class="h-48 w-48 object-contain rounded-md invert"
 					src={qrCodeDataUrl}
 					alt="QR code สำหรับจองห้อง"
 					loading="lazy"
@@ -61,12 +59,12 @@
 		<Card.Header class="p-0 pb-1.5 flex flex-row items-center gap-2">
 			<HelpCircle class="h-4 w-4 text-amber-400 shrink-0" />
 			<Card.Title
-				class="text-amber-400 text-sm font-bold tracking-wider uppercase font-['IBM_Plex_Sans_Thai',sans-serif]"
+				class="text-amber-400 text-xl font-bold tracking-wider uppercase font-['IBM_Plex_Sans_Thai',sans-serif]"
 			>
 				คำแนะนำเพิ่มเติม
 			</Card.Title>
 		</Card.Header>
-		<Card.Content class="text-foreground/90 p-0 text-sm font-medium leading-relaxed">
+		<Card.Content class="text-foreground/90 p-0 text-lg font-medium leading-relaxed">
 			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจอง โปรด<span class="font-bold text-amber-300">กดปุ่มคืนห้อง</span> เพื่อส่งต่อคิวถัดไป
 		</Card.Content>
 	</Card.Root>
