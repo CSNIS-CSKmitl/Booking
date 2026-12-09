@@ -66,13 +66,8 @@
 				คำแนะนำเพิ่มเติม
 			</Card.Title>
 		</Card.Header>
-<<<<<<< HEAD
-		<Card.Content class="text-foreground/85 p-0 text-sm leading-relaxed">
-			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจองไว้ โปรดกดปุ่ม คืนห้องก่อนกำหนดเวลาที่จอง ในระบบ เพื่อสำหรับส่งต่อคิวจองห้องให้ผู้ที่มีความประสงค์ต้องการใช้ห้องคิวต่อไปได้รวดเร็วยิ่งขึ้น
-=======
 		<Card.Content class="text-foreground/90 p-0 text-sm font-medium leading-relaxed">
 			หากใช้ห้องเสร็จสิ้นก่อนถึงเวลาที่ได้กำหนดจอง โปรด<span class="font-bold text-amber-300">กดปุ่มคืนห้อง</span> เพื่อส่งต่อคิวถัดไป
->>>>>>> 606882e9edcd13d035b8e0f0d317bba09f24821d
 		</Card.Content>
 	</Card.Root>
 </div>
