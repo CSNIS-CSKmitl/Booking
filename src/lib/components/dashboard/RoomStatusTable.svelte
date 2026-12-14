@@ -53,11 +53,26 @@
 					</Table.Row>
 				{/each}
 			{:else}
-				<Table.Row>
-					<Table.Cell colspan={5} class="text-muted-foreground p-16 text-center">
-						กำลังดึงข้อมูลระบบห้องประชุมเรียลไทม์...
-					</Table.Cell>
-				</Table.Row>
+				{#each Array(4) as _, idx (idx)}
+					<Table.Row class="border-border animate-pulse" aria-busy="true">
+						<Table.Cell class="p-6">
+							<div class="h-4 w-28 rounded bg-muted"></div>
+							<div class="mt-2 h-3 w-20 rounded bg-muted/70"></div>
+						</Table.Cell>
+						<Table.Cell class="p-6">
+							<div class="h-5 w-16 rounded-full bg-muted"></div>
+						</Table.Cell>
+						<Table.Cell class="p-6">
+							<div class="h-4 w-36 rounded bg-muted"></div>
+						</Table.Cell>
+						<Table.Cell class="p-6">
+							<div class="h-4 w-24 rounded bg-muted"></div>
+						</Table.Cell>
+						<Table.Cell class="p-6">
+							<div class="h-4 w-24 rounded bg-muted"></div>
+						</Table.Cell>
+					</Table.Row>
+				{/each}
 			{/if}
 		</Table.Body>
 	</Table.Root>

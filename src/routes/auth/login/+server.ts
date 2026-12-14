@@ -1,10 +1,11 @@
-import { redirect, error, isRedirect } from "@sveltejs/kit";
+import { redirect, error, isRedirect, isHttpError } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import { dev } from "$app/environment";
+import { logError } from "$lib/server/error";
 
-export const GET: RequestHandler = async ({ url, cookies }) => {
+export const GET: RequestHandler = async ({ url, cookies, locals }) => {
   const pbUrl =
     env.POCKETBASE_URL ??
     env.PUBLIC_POCKETBASE_URL ??
@@ -18,7 +19,19 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
       (p) => p.name === "oidc",
     );
     if (!oidcProvider) {
-      throw error(500, "OIDC provider is not configured in PocketBase");
+      logError("booking", {
+        requestId: locals.requestId,
+        method: "GET",
+        path: url.pathname,
+        status: 500,
+        code: "OIDC_NOT_CONFIGURED",
+        message: "OIDC provider is not configured in PocketBase",
+      });
+      throw error(500, {
+        message: "ระบบยังไม่ได้ตั้งค่าการเข้าสู่ระบบ OIDC",
+        code: "OIDC_NOT_CONFIGURED",
+        requestId: locals.requestId,
+      });
     }
 
     const redirectUri =
@@ -58,10 +71,25 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
     throw redirect(302, targetUrl.toString());
   } catch (err) {
-    if (isRedirect(err)) {
+    if (isRedirect(err) || isHttpError(err)) {
       throw err;
     }
-    console.error("[auth/login] Failed to initiate OIDC:", err);
-    throw error(500, "Failed to initiate OIDC login flow");
+    logError(
+      "booking",
+      {
+        requestId: locals.requestId,
+        method: "GET",
+        path: url.pathname,
+        status: 500,
+        code: "OIDC_INIT_FAILED",
+        message: "Failed to initiate OIDC login flow",
+      },
+      err,
+    );
+    throw error(500, {
+      message: "ไม่สามารถเริ่มต้นการเข้าสู่ระบบ KMITL ได้",
+      code: "OIDC_INIT_FAILED",
+      requestId: locals.requestId,
+    });
   }
 };

@@ -11,6 +11,7 @@ import {
 } from "$lib/utils/booking-helpers";
 import PocketBase from "pocketbase";
 import type { Room, Booking } from "$lib/types";
+import { extractErrorMessage } from "$lib/error";
 import { toast } from "svelte-sonner";
 
 export class BookingFlow {
@@ -145,7 +146,7 @@ export class BookingFlow {
       console.error("Failed to load bookings", err);
       this.existingBookings = [];
       toast.error("ไม่สามารถโหลดตารางการจองได้", {
-        description: err?.message || "กรุณาลองใหม่อีกครั้ง",
+        description: extractErrorMessage(err, "กรุณาลองใหม่อีกครั้ง"),
       });
     } finally {
       this.loadingBookings = false;
@@ -250,7 +251,10 @@ export class BookingFlow {
       this.showConfirm = true;
     } catch (err: any) {
       console.error("Validation/Overlap check failed", err);
-      this.submitError = err.message || "เกิดข้อผิดพลาดในการตรวจสอบห้อง";
+      this.submitError = extractErrorMessage(
+        err,
+        "เกิดข้อผิดพลาดในการตรวจสอบห้อง",
+      );
       toast.error("ตรวจสอบข้อมูลไม่สำเร็จ", {
         description: this.submitError ?? "",
       });
@@ -284,10 +288,10 @@ export class BookingFlow {
       });
 
       if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ message: "ส่งคำขอไม่สำเร็จ" }));
-        throw new Error(errorData.message || "เซิร์ฟเวอร์ปฏิเสธการจอง");
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          extractErrorMessage(errorData, "เซิร์ฟเวอร์ปฏิเสธการจอง"),
+        );
       }
 
       this.submitSuccess = true;
@@ -306,7 +310,10 @@ export class BookingFlow {
       await this.loadBookingsForSelected();
     } catch (err: any) {
       console.error("Submit failed", err);
-      this.submitError = err.message || "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+      this.submitError = extractErrorMessage(
+        err,
+        "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+      );
       toast.error("ส่งคำขอไม่สำเร็จ", { description: this.submitError ?? "" });
       this.showConfirm = false;
     } finally {

@@ -3,19 +3,19 @@
 	import PocketBase from "pocketbase";
 	import { env } from "$env/dynamic/public";
 	import { page } from "$app/state";
-	import Topbar from "$lib/components/layout/Topbar.svelte";
+	import { Topbar } from "$lib/components/layout";
 	import { authenticatePbFromCookie } from "$lib/pocketbase";
 
-	// Import modular components
-	import RoomSelection from "$lib/components/booking/RoomSelection.svelte";
-	import DateTimeSelection from "$lib/components/booking/DateTimeSelection.svelte";
-	import BookingDetailsForm from "$lib/components/booking/BookingDetailsForm.svelte";
-	import QueueAside from "$lib/components/booking/QueueAside.svelte";
-	import BookingSuccessState from "$lib/components/booking/BookingSuccessState.svelte";
-	import BookingConfirmDialog from "$lib/components/booking/BookingConfirmDialog.svelte";
-
-	// Import Svelte 5 Flow Controller
-	import { BookingFlow } from "$lib/components/booking/BookingFlow.svelte";
+	// Import modular components & Svelte 5 Flow Controller
+	import {
+		BookingConfirmDialog,
+		BookingDetailsForm,
+		BookingFlow,
+		BookingSuccessState,
+		DateTimeSelection,
+		QueueAside,
+		RoomSelection
+	} from "$lib/components/booking";
 
 	// Import UI components remaining in shell
 	import {

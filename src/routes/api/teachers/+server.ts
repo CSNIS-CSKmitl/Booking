@@ -3,15 +3,17 @@ import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import { getUserRoles } from "$lib/roles";
+import { jsonErrorResponse } from "$lib/server/error";
 
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async (event) => {
+  const pbUrl =
+    env.POCKETBASE_URL ??
+    env.PUBLIC_POCKETBASE_URL ??
+    "http://192.168.15.14:8080";
+  const pb = new PocketBase(pbUrl);
+  pb.autoCancellation(false);
+
   try {
-    const pbUrl =
-      env.POCKETBASE_URL ??
-      env.PUBLIC_POCKETBASE_URL ??
-      "http://192.168.15.14:8080";
-    const pb = new PocketBase(pbUrl);
-    pb.autoCancellation(false);
     if (env.PB_ADMIN_EMAIL && env.PB_ADMIN_PASSWORD) {
       await pb.admins.authWithPassword(
         env.PB_ADMIN_EMAIL,
@@ -36,7 +38,14 @@ export const GET: RequestHandler = async () => {
 
     return json(teachers);
   } catch (err: any) {
-    console.error("[api/teachers] failed:", err?.message ?? err);
-    return json([], { status: 500 });
+    return jsonErrorResponse({
+      status: 500,
+      code: "TEACHERS_FETCH_FAILED",
+      message: "ไม่สามารถโหลดรายชื่ออาจารย์ได้ในขณะนี้",
+      event,
+      cause: err,
+    });
+  } finally {
+    pb.authStore.clear();
   }
 };

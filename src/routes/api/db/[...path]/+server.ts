@@ -1,9 +1,11 @@
 import { env } from "$env/dynamic/private";
-import { error, type RequestHandler } from "@sveltejs/kit";
+import type { RequestHandler } from "@sveltejs/kit";
+import { jsonErrorResponse } from "$lib/server/error";
 
 export const trailingSlash = "ignore";
 
-export const fallback: RequestHandler = async ({ request, fetch }) => {
+export const fallback: RequestHandler = async (event) => {
+  const { request, fetch } = event;
   const pbUrl =
     env.POCKETBASE_URL ??
     env.PUBLIC_POCKETBASE_URL ??
@@ -89,7 +91,12 @@ export const fallback: RequestHandler = async ({ request, fetch }) => {
       headers: responseHeaders,
     });
   } catch (err) {
-    console.error("[PB Proxy Error]:", err);
-    throw error(502, "Bad Gateway");
+    return jsonErrorResponse({
+      status: 502,
+      code: "UPSTREAM_UNAVAILABLE",
+      message: "ไม่สามารถเชื่อมต่อบริการฐานข้อมูลได้",
+      event,
+      cause: err,
+    });
   }
 };

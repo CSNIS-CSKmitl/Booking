@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import type { RequestHandler } from "./$types";
+import { jsonErrorResponse } from "$lib/server/error";
 
 const site = "utmqt5k92gmsodh"; // Booking relation ID in services
 const siteSlug = "booking";
@@ -12,13 +13,15 @@ const pbUrl =
   "http://192.168.15.14:8080";
 async function client() {
   const pb = new PocketBase(pbUrl);
+  pb.autoCancellation(false);
   if (env.PB_ADMIN_EMAIL && env.PB_ADMIN_PASSWORD)
     await pb.admins.authWithPassword(env.PB_ADMIN_EMAIL, env.PB_ADMIN_PASSWORD);
   return pb;
 }
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async (event) => {
+  let pb: PocketBase | null = null;
   try {
-    const pb = await client();
+    pb = await client();
     const items = await pb
       .collection("announcements")
       .getFullList({
@@ -40,16 +43,39 @@ export const GET: RequestHandler = async () => {
       },
       { headers: { "cache-control": "no-store" } },
     );
-  } catch {
-    return json({ items: [], configured: false });
+  } catch (err) {
+    return jsonErrorResponse({
+      status: 503,
+      code: "ANNOUNCEMENTS_UNAVAILABLE",
+      message: "ไม่สามารถโหลดประกาศได้ในขณะนี้",
+      event,
+      cause: err,
+    });
+  } finally {
+    pb?.authStore.clear();
   }
 };
 export const POST: RequestHandler = async (event) => {
+  let pb: PocketBase | null = null;
   try {
-    const p = await event.request.json();
+    const p = await event.request.json().catch(() => null);
+    if (!p || typeof p !== "object") {
+      return jsonErrorResponse({
+        status: 400,
+        code: "INVALID_PAYLOAD",
+        message: "ข้อมูลคำขอไม่ถูกต้อง",
+        event,
+      });
+    }
     const announcement = String(p.announcement || p.id || "").trim();
-    if (!/^[a-zA-Z0-9_-]{1,32}$/.test(announcement))
-      return json({ ok: true, recorded: false });
+    if (!/^[a-zA-Z0-9_-]{1,32}$/.test(announcement)) {
+      return jsonErrorResponse({
+        status: 400,
+        code: "INVALID_ANNOUNCEMENT_ID",
+        message: "รหัสประกาศไม่ถูกต้อง",
+        event,
+      });
+    }
     const user = event.locals.user?.id;
     const ip = event.getClientAddress();
     const viewer_hash = createHash("sha256")
@@ -57,7 +83,7 @@ export const POST: RequestHandler = async (event) => {
         `${user || ip}:${event.request.headers.get("user-agent") || "unknown"}`,
       )
       .digest("hex");
-    const pb = await client();
+    pb = await client();
     await pb
       .collection("announcement_reads")
       .create({
@@ -68,7 +94,15 @@ export const POST: RequestHandler = async (event) => {
         viewer_hash,
       });
     return json({ ok: true, recorded: true });
-  } catch {
-    return json({ ok: true, recorded: false });
+  } catch (err) {
+    return jsonErrorResponse({
+      status: 500,
+      code: "ANNOUNCEMENT_READ_FAILED",
+      message: "ไม่สามารถบันทึกการรับทราบประกาศได้",
+      event,
+      cause: err,
+    });
+  } finally {
+    pb?.authStore.clear();
   }
 };

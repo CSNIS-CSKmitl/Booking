@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AdminLink from '$lib/components/layout/AdminLink.svelte';
+	import { AdminLink } from '$lib/components/layout';
 	import type { Room } from '$lib/types';
 	import { MapPin, Users, X } from '@lucide/svelte';
 
@@ -61,7 +61,11 @@
 				Room Schedule · {displayMonthName}
 			</div>
 			<h1 class="text-2xl font-bold tracking-tight text-foreground">
-				{currentRoomName}
+				{#if currentRoom}
+					{currentRoomName}
+				{:else}
+					<span class="inline-block h-7 w-48 rounded-md bg-muted animate-pulse align-middle" aria-busy="true" aria-label={currentRoomName}></span>
+				{/if}
 			</h1>
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-foreground/60 text-sm">
 				<span>ตารางเวลาการจองใช้งานห้องประชุมรายเดือน</span>

@@ -2,7 +2,7 @@
 	import * as Select from "$lib/components/ui/select";
 	import { Button } from "$lib/components/ui/button";
 	import { CalendarPlus } from "@lucide/svelte";
-	import ThemeToggle from "$lib/components/layout/ThemeToggle.svelte";
+	import { ThemeToggle } from "$lib/components/layout";
 	import type { Room } from "$lib/types";
 
 	let {
@@ -51,11 +51,11 @@
 					id="room-select"
 					class="w-[200px] rounded-lg border-border"
 				>
-					<Select.Value placeholder="กำลังโหลด...">
+					<Select.Value placeholder="เลือกห้อง">
 						{#if selectedRoom}
 							{selectedRoom.name}{selectedRoom.location ? ` (${selectedRoom.location})` : ""}
 						{:else}
-							กำลังโหลด...
+							<span class="inline-block h-3.5 w-28 rounded bg-muted animate-pulse align-middle" aria-label="กำลังโหลดรายการห้อง"></span>
 						{/if}
 					</Select.Value>
 				</Select.Trigger>

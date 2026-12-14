@@ -3,13 +3,20 @@ import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import { dev } from "$app/environment";
+import { jsonErrorResponse } from "$lib/server/error";
 
 const DEFAULT_USER_TYPE_ID = "000000000000001";
 
-export const POST: RequestHandler = async ({ request, cookies }) => {
+export const POST: RequestHandler = async (event) => {
+  const { request, cookies } = event;
   const payload = await request.json().catch(() => null);
   if (!payload?.token || !payload?.record?.id) {
-    return json({ ok: false, error: "invalid payload" }, { status: 400 });
+    return jsonErrorResponse({
+      status: 400,
+      code: "INVALID_PAYLOAD",
+      message: "ข้อมูลคำขอไม่ถูกต้อง",
+      event,
+    });
   }
 
   const pbUrl =
@@ -26,11 +33,24 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
       .collection("users")
       .authRefresh({ expand: "user_type" });
     if (!verified?.record?.id || verified.record.id !== payload.record.id) {
-      return json({ ok: false, error: "invalid session token" }, { status: 401 });
+      return jsonErrorResponse({
+        status: 401,
+        code: "INVALID_SESSION_TOKEN",
+        message: "โทเค็นเซสชันไม่ถูกต้อง",
+        event,
+      });
     }
     record = verified.record;
-  } catch {
-    return json({ ok: false, error: "invalid session token" }, { status: 401 });
+  } catch (err) {
+    return jsonErrorResponse({
+      status: 401,
+      code: "INVALID_SESSION_TOKEN",
+      message: "โทเค็นเซสชันไม่ถูกต้องหรือหมดอายุ",
+      event,
+      cause: err,
+    });
+  } finally {
+    pbVerify.authStore.clear();
   }
 
   // Auto-assign the default user_type on first-time OAuth login

@@ -9,27 +9,35 @@ import { writeAdminAction } from "$lib/server/audit-log";
 
 const SUPERADMIN = "000000000000009";
 
-async function adminClient() {
+async function adminClient(requestId?: string) {
   const url = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
   if (!url || !env.PB_ADMIN_EMAIL || !env.PB_ADMIN_PASSWORD)
-    throw error(500, "ระบบยังไม่ได้ตั้งค่า PocketBase สำหรับ Admin");
+    throw error(500, {
+      message: "ระบบยังไม่ได้ตั้งค่า PocketBase สำหรับ Admin",
+      code: "SERVER_CONFIG_ERROR",
+      requestId,
+    });
   const pb = new PocketBase(url);
   pb.autoCancellation(false);
   await pb.admins.authWithPassword(env.PB_ADMIN_EMAIL, env.PB_ADMIN_PASSWORD);
   return pb;
 }
 
-function requireSuperadmin(user: App.Locals["user"]) {
+function requireSuperadmin(user: App.Locals["user"], requestId?: string) {
   if (!user) throw redirect(303, "/login?redirect=%2Fadmin");
   if (!isBookingAdmin(user, env.PB_ADMIN_EMAIL))
-    throw error(403, "หน้านี้สำหรับ Superadmin หรือ Head เท่านั้น");
+    throw error(403, {
+      message: "หน้านี้สำหรับ Superadmin หรือ Head เท่านั้น",
+      code: "FORBIDDEN",
+      requestId,
+    });
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-  requireSuperadmin(locals.user);
+  requireSuperadmin(locals.user, locals.requestId);
   let pb: PocketBase | null = null;
   try {
-    pb = await adminClient();
+    pb = await adminClient(locals.requestId);
     const [rooms, bookings] = await Promise.all([
       pb.collection("rooms").getFullList({ sort: "name" }),
       pb
@@ -119,7 +127,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
   updateRoom: async ({ request, locals }) => {
-    requireSuperadmin(locals.user);
+    requireSuperadmin(locals.user, locals.requestId);
     const form = await request.formData();
     const roomId = String(form.get("roomId") ?? "").trim();
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(roomId))
@@ -138,7 +146,7 @@ export const actions: Actions = {
     if (name.length > 120 || location.length > 160)
       return fail(400, { message: "ชื่อห้องหรือสถานที่ยาวเกินกำหนด" });
 
-    const pb = await adminClient();
+    const pb = await adminClient(locals.requestId);
     try {
       await pb.collection("rooms").update(roomId, {
         name,
@@ -165,12 +173,12 @@ export const actions: Actions = {
     }
   },
   deleteRoom: async ({ request, locals }) => {
-    requireSuperadmin(locals.user);
+    requireSuperadmin(locals.user, locals.requestId);
     const form = await request.formData();
     const roomId = String(form.get("roomId") ?? "").trim();
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(roomId))
       return fail(400, { message: "รหัสห้องไม่ถูกต้อง" });
-    const pb = await adminClient();
+    const pb = await adminClient(locals.requestId);
     try {
       const room = await pb.collection("rooms").getOne(roomId);
       await pb.collection("rooms").delete(roomId);
@@ -192,14 +200,14 @@ export const actions: Actions = {
   },
 
   createRoom: async ({ request, locals }) => {
-    requireSuperadmin(locals.user);
+    requireSuperadmin(locals.user, locals.requestId);
     const form = await request.formData();
     const name = String(form.get("name") ?? "").trim();
     const location = String(form.get("location") ?? "").trim();
     if (!name) return fail(400, { message: "กรุณาระบุชื่อห้อง" });
     if (name.length > 120 || location.length > 160)
       return fail(400, { message: "ชื่อห้องหรือสถานที่ยาวเกินกำหนด" });
-    const pb = await adminClient();
+    const pb = await adminClient(locals.requestId);
     try {
       const rooms = await pb
         .collection("rooms")
@@ -248,11 +256,11 @@ export const actions: Actions = {
     }
   },
   cancel: async ({ request, locals }) => {
-    requireSuperadmin(locals.user);
+    requireSuperadmin(locals.user, locals.requestId);
     const id = String((await request.formData()).get("bookingId") ?? "");
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id))
       return fail(400, { message: "รหัสการจองไม่ถูกต้อง" });
-    const pb = await adminClient();
+    const pb = await adminClient(locals.requestId);
     try {
       const booking = await pb.collection("bookings").getOne(id);
       const endEpoch = parseBookingTimestamp(booking.end_time);
@@ -270,7 +278,8 @@ export const actions: Actions = {
         targetId: id,
       });
       return { ok: true };
-    } catch {
+    } catch (cause) {
+      console.error("admin cancel booking failed", cause);
       return fail(400, { message: "ยกเลิกการจองไม่สำเร็จ" });
     } finally {
       pb.authStore.clear();

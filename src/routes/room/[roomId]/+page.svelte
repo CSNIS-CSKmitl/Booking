@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { env } from "$env/dynamic/public";
-	import RoomHeader from "$lib/components/room/RoomHeader.svelte";
-	import ActiveBookingCard from "$lib/components/room/ActiveBookingCard.svelte";
-	import UpcomingBookingsList from "$lib/components/room/UpcomingBookingsList.svelte";
-	import QrBookingCard from "$lib/components/room/QrBookingCard.svelte";
+	import {
+		ActiveBookingCard,
+		QrBookingCard,
+		RoomFlow,
+		RoomHeader,
+		UpcomingBookingsList
+	} from "$lib/components/room";
 	import { page } from "$app/state";
-
-	// Import Svelte 5 Flow Controller
-	import { RoomFlow } from "$lib/components/room/RoomFlow.svelte";
 
 	const pocketbaseUrl = env.PUBLIC_POCKETBASE_URL || "";
 	const currentRoomId = page.params.roomId;

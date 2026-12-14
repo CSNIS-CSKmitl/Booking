@@ -5,6 +5,7 @@ import {
 } from "$lib/utils/dashboard-helpers";
 import PocketBase from "pocketbase";
 import type { Room } from "$lib/types";
+import { extractErrorMessage } from "$lib/error";
 import { goto } from "$app/navigation";
 
 export class DashboardFlow {
@@ -116,7 +117,10 @@ export class DashboardFlow {
       const safeRoomId = escapeFilterValue(roomId);
 
       const res = await fetch(`/api/rooms/${safeRoomId}/bookings`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(extractErrorMessage(errData, `HTTP ${res.status}`));
+      }
       const data = await res.json();
 
       this.calendarDays = generateMonthGridStructure(

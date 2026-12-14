@@ -1,18 +1,31 @@
 <script lang="ts">
 	import './layout.css';
 	import { version } from '$app/environment';
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
-	import Topbar from '$lib/components/layout/Topbar.svelte';
+	import { AnnouncementCenter, Topbar } from '$lib/components/layout';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '$lib/components/ui/sonner';
-	import LegalConsent from '$lib/components/legal/LegalConsent.svelte';
-	import AnnouncementCenter from '$lib/components/layout/AnnouncementCenter.svelte';
+	import { LegalConsent } from '$lib/components/legal';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 	let isLegalPage = $derived(['/privacy', '/terms'].includes(page.url.pathname.replace(/\/$/, '')));
+
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
 </script>
 
 <svelte:head>

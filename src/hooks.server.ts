@@ -1,4 +1,5 @@
 import { getUserRoles, isBookingAdmin } from "$lib/roles";
+import { createHandleError, generateRequestId } from "$lib/server/error";
 import type { Handle } from "@sveltejs/kit";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
@@ -126,8 +127,12 @@ async function fetchFreshUserFromPb(email: string): Promise<AuthUser | null> {
           isAdmin: true,
         };
       }
-    } catch {
+    } catch (adminLookupErr) {
       // ละเว้นหากค้นหาใน admins ไม่พบเช่นกัน
+      console.warn(
+        "[auth] Admin lookup fallback failed:",
+        adminLookupErr instanceof Error ? adminLookupErr.message : adminLookupErr,
+      );
     }
 
     console.warn(
@@ -138,27 +143,47 @@ async function fetchFreshUserFromPb(email: string): Promise<AuthUser | null> {
   }
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
-  const raw = event.cookies.get("pb_auth");
-  if (!raw) return resolve(event);
+const VALID_REQUEST_ID = /^[a-zA-Z0-9_-]{8,64}$/;
+
+function withRequestIdHeader(response: Response, requestId: string): Response {
+  try {
+    response.headers.set("x-request-id", requestId);
+    return response;
+  } catch {
+    const headers = new Headers(response.headers);
+    headers.set("x-request-id", requestId);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+}
+
+async function resolveAuthenticatedUser(
+  rawCookie: string | undefined,
+): Promise<AuthUser | null> {
+  if (!rawCookie) return null;
 
   let parsed: PbAuthCookie;
   try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return resolve(event);
+    parsed = JSON.parse(rawCookie);
+  } catch (err) {
+    console.warn(
+      "[auth] Invalid pb_auth cookie JSON:",
+      err instanceof Error ? err.message : err,
+    );
+    return null;
   }
 
   const token = parsed?.token;
   const model = parsed?.model;
-  if (!token || !model?.id || !model.email) return resolve(event);
+  if (!token || !model?.id || !model.email) return null;
 
   // 1) ตรวจ token กับ PocketBase จริง (cache 1 นาที) — ห้ามเชื่อ cookie model โดยไม่ verify
   const cached = userCache.get(token);
   if (cached && cached.expires > Date.now()) {
-    event.locals.user = cached.user;
-    const response = await resolve(event);
-    return response;
+    return cached.user;
   }
 
   let user: AuthUser | null = null;
@@ -182,7 +207,7 @@ export const handle: Handle = async ({ event, resolve }) => {
           isAdmin: isBookingAdmin(fresh, PB_ADMIN_EMAIL),
         };
       }
-    } catch {
+    } catch (userRefreshErr) {
       // ลองตรวจ legacy admin token เฉพาะกรณี admin
       try {
         const pbVerify = new PocketBase(PB_URL);
@@ -200,18 +225,41 @@ export const handle: Handle = async ({ event, resolve }) => {
             isAdmin: true,
           };
         }
-      } catch {
+      } catch (adminRefreshErr) {
+        console.warn(
+          "[auth] Session token verification failed:",
+          adminRefreshErr instanceof Error
+            ? adminRefreshErr.message
+            : userRefreshErr instanceof Error
+              ? userRefreshErr.message
+              : adminRefreshErr,
+        );
         user = null;
       }
     }
   }
 
-  if (!user) {
-    return resolve(event);
+  if (user) {
+    userCache.set(token, { user, expires: Date.now() + CACHE_TTL_MS });
+  }
+  return user;
+}
+
+export const handle: Handle = async ({ event, resolve }) => {
+  const incomingId = event.request.headers.get("x-request-id")?.trim();
+  const requestId =
+    incomingId && VALID_REQUEST_ID.test(incomingId)
+      ? incomingId
+      : generateRequestId();
+  event.locals.requestId = requestId;
+
+  const user = await resolveAuthenticatedUser(event.cookies.get("pb_auth"));
+  if (user) {
+    event.locals.user = user;
   }
 
-  event.locals.user = user;
-  userCache.set(token, { user, expires: Date.now() + CACHE_TTL_MS });
   const response = await resolve(event);
-  return response;
+  return withRequestIdHeader(response, requestId);
 };
+
+export const handleError = createHandleError("booking");

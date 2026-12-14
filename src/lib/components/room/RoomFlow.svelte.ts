@@ -8,6 +8,7 @@ import {
 import PocketBase from "pocketbase";
 import QRCode from "qrcode";
 import type { BookingItem, BookingViewState } from "$lib/types";
+import { extractErrorMessage } from "$lib/error";
 import { toast } from "svelte-sonner";
 
 export class RoomFlow {
@@ -123,7 +124,10 @@ export class RoomFlow {
       if (onDestroyed()) return;
       try {
         const res = await fetch(`/api/rooms/${safeRoomId}/bookings`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          const errData = await res.json().catch(() => null);
+          throw new Error(extractErrorMessage(errData, `HTTP ${res.status}`));
+        }
         const data = await res.json();
         if (onDestroyed()) return;
         this.bookings = (data.bookings ?? []).map((rec: any) => mapRecord(rec));
@@ -133,7 +137,9 @@ export class RoomFlow {
       } catch (err) {
         console.error("[room display] Failed to sync bookings:", err);
         if (isInitial) {
-          toast.error("ไม่สามารถซิงค์ตารางการใช้งานห้องได้");
+          toast.error("ไม่สามารถซิงค์ตารางการใช้งานห้องได้", {
+            description: extractErrorMessage(err, "กรุณาลองใหม่อีกครั้ง"),
+          });
         }
       } finally {
         if (isInitial) {

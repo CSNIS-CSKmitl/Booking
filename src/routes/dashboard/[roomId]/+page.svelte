@@ -2,15 +2,13 @@
 	import { onMount } from "svelte";
 	import { page } from "$app/state";
 	import { env } from "$env/dynamic/public";
-	import MonthlyStatusCalendar from "$lib/components/dashboard/MonthlyStatusCalendar.svelte";
+	import {
+		DashboardControls,
+		DashboardFlow,
+		DashboardHeader,
+		MonthlyStatusCalendar
+	} from "$lib/components/dashboard";
 	import { Separator } from "$lib/components/ui/separator";
-
-	// Import modular components
-	import DashboardHeader from "$lib/components/dashboard/DashboardHeader.svelte";
-	import DashboardControls from "$lib/components/dashboard/DashboardControls.svelte";
-
-	// Import dashboard flow controller
-	import { DashboardFlow } from "$lib/components/dashboard/DashboardFlow.svelte";
 
 	const pocketbaseUrl = env.PUBLIC_POCKETBASE_URL || "";
 	const user = $derived(page.data.user);

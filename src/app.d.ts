@@ -14,11 +14,16 @@ declare global {
   namespace App {
     interface Locals {
       user?: AuthUser | null;
+      requestId?: string;
     }
     interface PageData {
       user?: AuthUser | null;
     }
-    // interface Error {}
+    interface Error {
+      message: string;
+      code?: string;
+      requestId?: string;
+    }
     // interface PageState {}
     // interface Platform {}
   }
