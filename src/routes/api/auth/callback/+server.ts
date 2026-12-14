@@ -71,6 +71,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
     path: "/",
     secure: !dev,
     httpOnly: false,
+    sameSite: "lax",
     maxAge: 60 * 60 * 24 * 7,
   });
 
