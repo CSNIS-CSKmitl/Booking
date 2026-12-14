@@ -141,9 +141,12 @@ export class BookingFlow {
         if (b.status === "cancelled") return false;
         return getBookingDateInBangkok(b.start_time) === this.bookingDate;
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to load bookings", err);
       this.existingBookings = [];
+      toast.error("ไม่สามารถโหลดตารางการจองได้", {
+        description: err?.message || "กรุณาลองใหม่อีกครั้ง",
+      });
     } finally {
       this.loadingBookings = false;
     }

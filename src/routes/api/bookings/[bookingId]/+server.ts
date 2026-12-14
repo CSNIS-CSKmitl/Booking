@@ -5,6 +5,7 @@ import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import { writeAdminAction } from "$lib/server/audit-log";
+import { formatPbError } from "$lib/server/pb-error";
 
 const PB_URL = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
 const PB_ADMIN_EMAIL = env.PB_ADMIN_EMAIL || "";
@@ -14,11 +15,11 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
   if (!locals.user) throw error(401, "กรุณาเข้าสู่ระบบก่อนทำการแก้ไข");
 
   const bookingId = params.bookingId;
-  if (!bookingId) throw error(400, "Invalid bookingId");
+  if (!bookingId) throw error(400, "รหัสรายการจอง (bookingId) ไม่ถูกต้อง");
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object")
-    throw error(400, "Invalid request body");
+    throw error(400, "ข้อมูลคำขอไม่ถูกต้อง (ต้องเป็น JSON object)");
 
   const pb = new PocketBase(PB_URL);
   pb.autoCancellation(false);
@@ -71,9 +72,12 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
   } catch (err: any) {
     if (isHttpError(err)) throw err;
     console.error("PATCH Booking Error:", err);
+    if (err?.status === 404) {
+      throw error(404, "ไม่พบรายการจองนี้ในระบบ");
+    }
     throw error(
       err.status || 500,
-      err.message || "ไม่สามารถแก้ไขข้อมูลการจองได้",
+      formatPbError(err, "ไม่สามารถแก้ไขข้อมูลการจองได้"),
     );
   } finally {
     pb.authStore.clear();
@@ -84,7 +88,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
   if (!locals.user) throw error(401, "กรุณาเข้าสู่ระบบก่อนทำการยกเลิก");
 
   const bookingId = params.bookingId;
-  if (!bookingId) throw error(400, "Invalid bookingId");
+  if (!bookingId) throw error(400, "รหัสรายการจอง (bookingId) ไม่ถูกต้อง");
 
   const pb = new PocketBase(PB_URL);
   pb.autoCancellation(false);
@@ -127,7 +131,13 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
   } catch (err: any) {
     if (isHttpError(err)) throw err;
     console.error("DELETE Booking Error:", err);
-    throw error(err.status || 500, err.message || "ไม่สามารถยกเลิกการจองได้");
+    if (err?.status === 404) {
+      throw error(404, "ไม่พบรายการจองนี้ในระบบ");
+    }
+    throw error(
+      err.status || 500,
+      formatPbError(err, "ไม่สามารถยกเลิกการจองได้"),
+    );
   } finally {
     pb.authStore.clear();
   }

@@ -8,6 +8,7 @@ import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import { writeAdminAction } from "$lib/server/audit-log";
+import { formatPbError } from "$lib/server/pb-error";
 
 const PB_URL = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
 // ✅ เปลี่ยนมาดึงรหัสผ่านแอดมินตรงเพื่อไขระบบ Admin ตัวเก่าแทนเหรียญ Token ดิบ
@@ -48,7 +49,8 @@ function validateBody(
   b: any,
   user?: any,
 ): { ok: true; data: CreateBookingBody } | { ok: false; error: string } {
-  if (!b || typeof b !== "object") return { ok: false, error: "Invalid body" };
+  if (!b || typeof b !== "object")
+    return { ok: false, error: "ข้อมูลคำขอไม่ถูกต้อง (ต้องเป็น JSON object)" };
   const {
     roomId,
     date,
@@ -81,10 +83,12 @@ function validateBody(
     };
   }
 
-  if (!isValidRoomId(roomId)) return { ok: false, error: "Invalid roomId" };
-  if (!isValidDate(date)) return { ok: false, error: "Invalid date" };
+  if (!isValidRoomId(roomId))
+    return { ok: false, error: "รหัสห้อง (roomId) ไม่ถูกต้อง" };
+  if (!isValidDate(date))
+    return { ok: false, error: "รูปแบบวันที่ไม่ถูกต้อง (ต้องเป็น YYYY-MM-DD)" };
   if (!isValidTime(startTime) || !isValidTime(endTime)) {
-    return { ok: false, error: "Invalid time format" };
+    return { ok: false, error: "รูปแบบเวลาไม่ถูกต้อง (ต้องเป็น HH:mm)" };
   }
   if (startTime >= endTime) {
     return { ok: false, error: "เวลาเริ่มต้องน้อยกว่าเวลาจบ" };
@@ -416,7 +420,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
         console.error(`Rollback delete failed for ${cb.id}:`, delErr);
       }
     }
-    throw error(400, `สร้าง Record ไม่สำเร็จ: ${err.message}`);
+    const detailMsg = formatPbError(err, "สร้างรายการจองไม่สำเร็จ");
+    throw error(400, detailMsg);
   } finally {
     // ✅ เคลียร์สิทธิ์ออกจากหน่วยความจำของคลาสเสมอเพื่อสุขอนามัยของระบบ
     pb.authStore.clear();
