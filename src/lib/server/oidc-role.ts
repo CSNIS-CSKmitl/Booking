@@ -7,7 +7,6 @@ const DEFAULT_OIDC_USERINFO_URL =
   "https://api.science.kmitl.ac.th/iam/oidc2/userinfo";
 
 const ROLE_MAP: Record<string, string> = {
-  admin: "000000000000000",
   student: "000000000000001",
   students: "000000000000001",
   teacher: "000000000000002",
@@ -15,12 +14,8 @@ const ROLE_MAP: Record<string, string> = {
   guest: "000000000000003",
   guests: "000000000000003",
   staff: "000000000000004",
-  head: "000000000000005",
-  super_admin: "000000000000009",
-  superadmin: "000000000000009",
   reporter: "000000000000010",
   csnis_member: "000000000000011",
-  head_csnis: "000000000000012",
 };
 
 export interface OidcMeta {
@@ -30,6 +25,7 @@ export interface OidcMeta {
 
 async function fetchOidcUserInfo(
   meta?: OidcMeta,
+  trustRawUser = false,
 ): Promise<Record<string, any> | null> {
   if (meta?.accessToken) {
     try {
@@ -44,9 +40,10 @@ async function fetchOidcUserInfo(
       console.warn("[oidc-role] Failed to fetch OIDC userinfo:", err);
     }
   }
-  return meta?.rawUser && typeof meta.rawUser === "object"
-    ? meta.rawUser
-    : null;
+  if (trustRawUser && meta?.rawUser && typeof meta.rawUser === "object") {
+    return meta.rawUser;
+  }
+  return null;
 }
 
 export function resolveOidcUserTypeId(
@@ -81,6 +78,7 @@ export async function ensureOidcUserAndRole(
   pbUrl: string,
   record: Record<string, any> | null,
   meta?: OidcMeta,
+  options: { trustRawUser?: boolean } = {},
 ): Promise<Record<string, any> | null> {
   const hasNoRole =
     !record?.user_type ||
@@ -94,18 +92,26 @@ export async function ensureOidcUserAndRole(
     const pbAdmin = await createAdminPb(pbUrl);
     if (!pbAdmin) return record;
 
-    const identity = await fetchOidcUserInfo(meta);
+    const identity = await fetchOidcUserInfo(meta, Boolean(options.trustRawUser));
+    if (identity && identity.email_verified === false) {
+      return record;
+    }
+    const identityEmail = String(identity?.email || "").trim().toLowerCase();
+    const recordEmail = String(record?.email || "").trim().toLowerCase();
+    if (record?.id && identityEmail && recordEmail && identityEmail !== recordEmail) {
+      console.warn("[oidc-role] OIDC email does not match PocketBase record email");
+      return record;
+    }
+
     const userTypeId = resolveOidcUserTypeId(identity, record);
 
     if (!record?.id) {
-      const email = String(identity?.email || "")
-        .trim()
-        .toLowerCase();
-      if (!email) return record;
-      const escaped = email.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      if (!identityEmail) return record;
       const existing = await pbAdmin
         .collection("users")
-        .getFirstListItem(`email = "${escaped}"`, { expand: "user_type" })
+        .getFirstListItem(pbAdmin.filter("email = {:email}", { email: identityEmail }), {
+          expand: "user_type",
+        })
         .catch(() => null);
       if (existing) {
         record = existing;
@@ -113,10 +119,10 @@ export async function ensureOidcUserAndRole(
         const randomPassword = crypto.randomBytes(24).toString("hex");
         return await pbAdmin.collection("users").create(
           {
-            email,
+            email: identityEmail,
             emailVisibility: true,
             verified: true,
-            name: String(identity?.name || email.split("@")[0]),
+            name: String(identity?.name || identityEmail.split("@")[0]),
             password: randomPassword,
             passwordConfirm: randomPassword,
             user_type: [userTypeId],

@@ -113,7 +113,9 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
       .collection("users")
       .authWithOAuth2Code("oidc", code, codeVerifier, redirectUri);
 
-    let record = await ensureOidcUserAndRole(pbUrl, authData.record, authData.meta);
+    let record = await ensureOidcUserAndRole(pbUrl, authData.record, authData.meta, {
+      trustRawUser: true,
+    });
 
     next = cookies.get("pb_oauth_next") || "/book";
     cookies.delete("pb_oauth_next", { path: "/" });
