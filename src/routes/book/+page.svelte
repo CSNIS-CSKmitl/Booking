@@ -202,6 +202,9 @@
 					bookingDate={flow.bookingDate}
 					loadingBookings={flow.loadingBookings}
 					existingBookings={flow.existingBookings}
+					currentUserEmail={user?.email ?? ""}
+					{isAdmin}
+					onCheckoutSuccess={() => flow.loadBookingsForSelected()}
 				/>
 			</form>
 		{/if}

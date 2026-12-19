@@ -1,8 +1,10 @@
 <script lang="ts">
 	import * as Card from "#lib/components/ui/card";
 	import { Badge } from "#lib/components/ui/badge";
+	import { Button } from "#lib/components/ui/button";
 	import { Separator } from "#lib/components/ui/separator";
-	import { Loader2, MapPin, CheckCircle2, Clock, Users, FileText } from "@lucide/svelte";
+	import { Loader2, MapPin, CheckCircle2, Clock, Users, FileText, LogOut } from "@lucide/svelte";
+	import { toast } from "svelte-sonner";
 	import { cn } from "#lib/utils";
 	import type { Booking } from "#lib/types";
 
@@ -11,12 +13,60 @@
 		bookingDate,
 		loadingBookings,
 		existingBookings,
+		currentUserEmail = "",
+		isAdmin = false,
+		onCheckoutSuccess,
 	}: {
 		selectedRoomId: string;
 		bookingDate: string;
 		loadingBookings: boolean;
 		existingBookings: Booking[];
+		currentUserEmail?: string;
+		isAdmin?: boolean;
+		onCheckoutSuccess?: () => void | Promise<void>;
 	} = $props();
+
+	let checkingOutId = $state<string | null>(null);
+
+	function isCurrentlyActive(b: Booking): boolean {
+		if (b.status !== "approved") return false;
+		const now = Date.now();
+		const start = new Date(b.start_time.replace(" ", "T")).getTime();
+		const end = new Date(b.end_time.replace(" ", "T")).getTime();
+		return Number.isFinite(start) && Number.isFinite(end) && now >= start && now < end;
+	}
+
+	function canCheckout(b: Booking): boolean {
+		if (!isCurrentlyActive(b)) return false;
+		if (isAdmin) return true;
+		const ownerEmail = (b.bookerEmail || b.booker_email || "").toLowerCase();
+		return Boolean(currentUserEmail && ownerEmail === currentUserEmail.toLowerCase());
+	}
+
+	async function handleCheckout(bookingId: string) {
+		checkingOutId = bookingId;
+		try {
+			const res = await fetch(`/api/bookings/${bookingId}`, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ action: "checkout" }),
+			});
+			if (!res.ok) {
+				const err = await res.json().catch(() => null);
+				throw new Error(err?.error?.message || err?.message || "คืนห้องไม่สำเร็จ");
+			}
+			toast.success("คืนห้องเรียบร้อยแล้ว", {
+				description: "ส่งต่อคิวให้ผู้ใช้งานถัดไปเรียบร้อย",
+			});
+			await onCheckoutSuccess?.();
+		} catch (err: any) {
+			toast.error("คืนห้องไม่สำเร็จ", {
+				description: err.message || "กรุณาลองใหม่อีกครั้ง",
+			});
+		} finally {
+			checkingOutId = null;
+		}
+	}
 
 	function formatTime(iso: string): string {
 		try {
@@ -158,6 +208,26 @@
 										</div>
 									{/if}
 								</div>
+
+								{#if canCheckout(b)}
+									<div class="mt-2.5 pt-2 border-t border-border/60 flex justify-end">
+										<Button
+											size="sm"
+											variant="outline"
+											class="h-7 px-2.5 text-xs gap-1.5 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+											disabled={checkingOutId === b.id}
+											onclick={() => handleCheckout(b.id)}
+										>
+											{#if checkingOutId === b.id}
+												<Loader2 class="h-3 w-3 animate-spin" />
+												กำลังคืนห้อง...
+											{:else}
+												<LogOut class="h-3 w-3" />
+												คืนห้อง
+											{/if}
+										</Button>
+									</div>
+								{/if}
 							</div>
 						</div>
 					{/each}

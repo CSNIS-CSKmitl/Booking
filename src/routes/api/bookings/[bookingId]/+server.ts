@@ -77,6 +77,34 @@ export const PATCH: RequestHandler = async (event) => {
 
     // 3. Perform updates
     const updates: Record<string, any> = {};
+    if (body.action === "checkout") {
+      if (booking.status !== "approved") {
+        return jsonErrorResponse({
+          status: 400,
+          code: "INVALID_CHECKOUT_STATE",
+          message: "สามารถคืนห้องได้เฉพาะรายการที่อนุมัติแล้วเท่านั้น",
+          event,
+        });
+      }
+      const now = Date.now();
+      const startEpoch = parseBookingTimestamp(booking.start_time);
+      const endEpoch = parseBookingTimestamp(booking.end_time);
+      if (
+        !Number.isFinite(startEpoch) ||
+        !Number.isFinite(endEpoch) ||
+        now < startEpoch ||
+        now >= endEpoch
+      ) {
+        return jsonErrorResponse({
+          status: 400,
+          code: "INVALID_CHECKOUT_STATE",
+          message: "สามารถคืนห้องได้เฉพาะช่วงเวลาที่กำลังใช้งานอยู่เท่านั้น",
+          event,
+        });
+      }
+      updates.end_time = new Date(now).toISOString();
+    }
+
     if (body.title !== undefined) {
       const trimmedTitle = String(body.title).trim();
       if (!trimmedTitle) {
