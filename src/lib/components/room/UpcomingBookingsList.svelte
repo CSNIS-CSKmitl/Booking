@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Users, CalendarDays, Clock, MapPin } from "@lucide/svelte";
-	import * as Card from "$lib/components/ui/card";
-	import { Badge } from "$lib/components/ui/badge";
-	import type { BookingItem } from "$lib/types";
+	import * as Card from "#lib/components/ui/card";
+	import { Badge } from "#lib/components/ui/badge";
+	import type { BookingItem } from "#lib/types";
 
 	interface Props {
 		upcomingBookings?: BookingItem[];

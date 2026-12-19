@@ -1,4 +1,4 @@
-import type { Booking } from "$lib/types";
+import type { Booking } from "#lib/types";
 
 const BANGKOK_DATE_FORMAT = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Bangkok",

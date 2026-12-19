@@ -1,9 +1,9 @@
 import { json } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import type { RequestHandler } from "./$types";
-import { jsonErrorResponse } from "$lib/server/error";
+import { jsonErrorResponse } from "#lib/server/error";
 
 const site = "utmqt5k92gmsodh"; // Booking relation ID in services
 const siteSlug = "booking";

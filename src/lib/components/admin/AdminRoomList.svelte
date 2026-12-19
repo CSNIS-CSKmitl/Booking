@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Pencil, Trash2 } from '@lucide/svelte';
-	import type { BookingDrilldownFilter } from '$lib/booking-stats';
+	import type { BookingDrilldownFilter } from '#lib/booking-stats';
 
 	interface Props {
 		rooms: any[];

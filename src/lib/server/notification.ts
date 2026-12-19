@@ -1,8 +1,8 @@
 import nodemailer from "nodemailer";
-import { env } from "$env/dynamic/private";
-import { getUserRoles } from "$lib/roles";
+import { env } from "node:process";
+import { getUserRoles } from "#lib/roles";
 import type PocketBase from "pocketbase";
-import type { BookingNotificationDetails } from "$lib/types";
+import type { BookingNotificationDetails } from "#lib/types";
 export type { BookingNotificationDetails };
 
 /**

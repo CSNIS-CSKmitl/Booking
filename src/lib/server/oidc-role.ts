@@ -1,6 +1,6 @@
 import PocketBase from "pocketbase";
 import crypto from "node:crypto";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 
 export const DEFAULT_USER_TYPE_ID = "000000000000001";
 const DEFAULT_OIDC_USERINFO_URL =

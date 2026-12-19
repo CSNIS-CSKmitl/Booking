@@ -1,8 +1,8 @@
 ﻿<script lang="ts">
 	import { setMode, mode } from 'mode-watcher';
 	import { Sun, Moon } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import { Button } from '#lib/components/ui/button';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu';
 </script>
 
 <DropdownMenu.Root>

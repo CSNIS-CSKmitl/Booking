@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { AdminLink } from '$lib/components/layout';
-	import type { Room } from '$lib/types';
+	import { AdminLink } from '#lib/components/layout';
+	import type { Room } from '#lib/types';
 	import { MapPin, Users, X } from '@lucide/svelte';
 
 	let {

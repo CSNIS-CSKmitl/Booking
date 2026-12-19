@@ -1,11 +1,11 @@
-import { isBookingAdmin } from "$lib/roles";
-import { parseBookingTimestamp } from "$lib/utils/dashboard-helpers";
+import { isBookingAdmin } from "#lib/roles";
+import { parseBookingTimestamp } from "#lib/utils/dashboard-helpers";
 import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { computeBookingStats } from "$lib/booking-stats";
-import { writeAdminAction } from "$lib/server/audit-log";
+import { env } from "node:process";
+import { computeBookingStats } from "#lib/booking-stats";
+import { writeAdminAction } from "#lib/server/audit-log";
 
 const SUPERADMIN = "000000000000009";
 

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as Card from "$lib/components/ui/card";
-	import { Label } from "$lib/components/ui/label";
-	import { Input } from "$lib/components/ui/input";
-	import { Textarea } from "$lib/components/ui/textarea";
+	import * as Card from "#lib/components/ui/card";
+	import { Label } from "#lib/components/ui/label";
+	import { Input } from "#lib/components/ui/input";
+	import { Textarea } from "#lib/components/ui/textarea";
 	import { slide } from "svelte/transition";
 	import { GraduationCap, Mail, PenLine, ListFilter } from "@lucide/svelte";
-	import type { AdvisorFieldMode } from "$lib/roles";
+	import type { AdvisorFieldMode } from "#lib/roles";
 
 	let {
 		title = $bindable(),

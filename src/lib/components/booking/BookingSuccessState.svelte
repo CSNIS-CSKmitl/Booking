@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fade } from "svelte/transition";
-	import * as Card from "$lib/components/ui/card";
-	import { Button } from "$lib/components/ui/button";
+	import * as Card from "#lib/components/ui/card";
+	import { Button } from "#lib/components/ui/button";
 	import { Check } from "@lucide/svelte";
 
 	let { onReset }: { onReset: () => void } = $props();

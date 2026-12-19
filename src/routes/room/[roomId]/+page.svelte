@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { env } from "$env/dynamic/public";
+	import { PUBLIC_POCKETBASE_URL } from "$app/env/public";
 	import {
 		ActiveBookingCard,
 		QrBookingCard,
 		RoomFlow,
 		RoomHeader,
 		UpcomingBookingsList
-	} from "$lib/components/room";
+	} from "#lib/components/room";
 	import { page } from "$app/state";
 
-	const pocketbaseUrl = env.PUBLIC_POCKETBASE_URL || "";
+	const pocketbaseUrl = PUBLIC_POCKETBASE_URL || "";
 	const currentRoomId = page.params.roomId;
 	const defaultRoomName = "Unknown";
 	const defaultRoomLocation = "Unknown";

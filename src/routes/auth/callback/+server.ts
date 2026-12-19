@@ -1,10 +1,10 @@
 import { json, redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { dev } from "$app/environment";
-import { jsonErrorResponse } from "$lib/server/error";
-import { ensureOidcUserAndRole } from "$lib/server/oidc-role";
+import { env } from "node:process";
+import { dev } from "$app/env";
+import { jsonErrorResponse } from "#lib/server/error";
+import { ensureOidcUserAndRole } from "#lib/server/oidc-role";
 
 export const POST: RequestHandler = async (event) => {
   const { request, cookies } = event;

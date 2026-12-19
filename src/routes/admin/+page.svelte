@@ -1,7 +1,7 @@
 ﻿<script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { deserialize } from '$app/forms';
-	import { extractErrorMessage } from '$lib/error';
+	import { extractErrorMessage } from '#lib/error';
 	import { toast } from 'svelte-sonner';
 	import {
 		AdminBookingDetailDialog,
@@ -12,14 +12,14 @@
 		BookingStats,
 		exportBookingsToCsv,
 		type EditableRoom
-	} from '$lib/components/admin';
+	} from '#lib/components/admin';
 	import {
 		computeBookingStats,
 		filterBookingsByDrilldown,
 		filterBookingsByTimeRange,
 		type BookingDrilldownFilter,
 		type BookingTimeRange
-	} from '$lib/booking-stats';
+	} from '#lib/booking-stats';
 
 	let { data, form }: { data: any; form: any } = $props();
 	let selectedRange = $state<BookingTimeRange>('all');

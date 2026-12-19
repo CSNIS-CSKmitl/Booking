@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Select from "$lib/components/ui/select";
-	import { Button } from "$lib/components/ui/button";
+	import * as Select from "#lib/components/ui/select";
+	import { Button } from "#lib/components/ui/button";
 	import { CalendarPlus } from "@lucide/svelte";
-	import { ThemeToggle } from "$lib/components/layout";
-	import type { Room } from "$lib/types";
+	import { ThemeToggle } from "#lib/components/layout";
+	import type { Room } from "#lib/types";
 
 	let {
 		selectedRoomId = $bindable(),

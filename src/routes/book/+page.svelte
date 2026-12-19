@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount, untrack } from "svelte";
 	import PocketBase from "pocketbase";
-	import { env } from "$env/dynamic/public";
+	import { PUBLIC_POCKETBASE_URL } from "$app/env/public";
 	import { page } from "$app/state";
-	import { Topbar } from "$lib/components/layout";
-	import { authenticatePbFromCookie } from "$lib/pocketbase";
+	import { Topbar } from "#lib/components/layout";
+	import { authenticatePbFromCookie } from "#lib/pocketbase";
 
 	// Import modular components & Svelte 5 Flow Controller
 	import {
@@ -15,19 +15,19 @@
 		DateTimeSelection,
 		QueueAside,
 		RoomSelection
-	} from "$lib/components/booking";
+	} from "#lib/components/booking";
 
 	// Import UI components remaining in shell
 	import {
 		Alert,
 		AlertTitle,
 		AlertDescription,
-	} from "$lib/components/ui/alert";
-	import { Button } from "$lib/components/ui/button";
+	} from "#lib/components/ui/alert";
+	import { Button } from "#lib/components/ui/button";
 	import { AlertCircle, Loader2, CalendarPlus } from "@lucide/svelte";
 
 	let { data } = $props();
-	const pocketbaseUrl = env.PUBLIC_POCKETBASE_URL || "";
+	const pocketbaseUrl = PUBLIC_POCKETBASE_URL || "";
 	const teachers = $derived(data.teachers ?? []);
 	const user = $derived(page.data.user);
 	const isAdmin = $derived(user?.isAdmin ?? false);

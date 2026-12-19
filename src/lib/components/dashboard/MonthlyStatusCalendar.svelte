@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
-	import { cn } from '$lib/utils';
+	import * as Card from '#lib/components/ui/card';
+	import { Badge } from '#lib/components/ui/badge';
+	import { cn } from '#lib/utils';
 	import BookingDetailModal from './BookingDetailModal.svelte';
 	import type { BookingDisplayItem, CalendarDay } from './types';
 

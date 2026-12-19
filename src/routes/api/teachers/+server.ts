@@ -1,9 +1,9 @@
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { getUserRoles } from "$lib/roles";
-import { jsonErrorResponse } from "$lib/server/error";
+import { env } from "node:process";
+import { getUserRoles } from "#lib/roles";
+import { jsonErrorResponse } from "#lib/server/error";
 
 export const GET: RequestHandler = async (event) => {
   const pbUrl =

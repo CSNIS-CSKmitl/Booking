@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
-	import * as Table from '$lib/components/ui/table';
-	import { Badge } from '$lib/components/ui/badge';
+	import * as Table from '#lib/components/ui/table';
+	import { Badge } from '#lib/components/ui/badge';
 
 	let { roomRows = [] } = $props();
 </script>

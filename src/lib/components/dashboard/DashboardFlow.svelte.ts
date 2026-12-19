@@ -2,10 +2,10 @@ import {
   isValidRoomId,
   escapeFilterValue,
   generateMonthGridStructure,
-} from "$lib/utils/dashboard-helpers";
+} from "#lib/utils/dashboard-helpers";
 import PocketBase from "pocketbase";
-import type { Room } from "$lib/types";
-import { extractErrorMessage } from "$lib/error";
+import type { Room } from "#lib/types";
+import { extractErrorMessage } from "#lib/error";
 import { goto } from "$app/navigation";
 
 export class DashboardFlow {

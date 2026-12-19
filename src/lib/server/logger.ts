@@ -1,5 +1,5 @@
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 
 // Singleton for the logger PB client
 let logPb: PocketBase | null = null;

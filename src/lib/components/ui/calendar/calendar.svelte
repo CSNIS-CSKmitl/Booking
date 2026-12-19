@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Calendar as CalendarPrimitive, type CalendarSingleRootProps } from 'bits-ui';
 	import type { DateValue } from '@internationalized/date';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 
 	type Props = Omit<CalendarSingleRootProps, 'value' | 'type'> & {
 		class?: string;

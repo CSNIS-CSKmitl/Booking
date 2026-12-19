@@ -1,4 +1,4 @@
-import type { BookingItem, RoomItem, BookingRecord } from "$lib/types";
+import type { BookingItem, RoomItem, BookingRecord } from "#lib/types";
 
 const SAFE_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 

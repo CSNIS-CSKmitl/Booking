@@ -1,9 +1,9 @@
 import { redirect, error, isRedirect, isHttpError } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { dev } from "$app/environment";
-import { logError } from "$lib/server/error";
+import { env } from "node:process";
+import { dev } from "$app/env";
+import { logError } from "#lib/server/error";
 
 export const GET: RequestHandler = async ({ url, cookies, locals }) => {
   const pbUrl =

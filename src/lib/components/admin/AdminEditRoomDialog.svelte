@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as Dialog from '$lib/components/ui/dialog';
+	import * as Dialog from '#lib/components/ui/dialog';
 	import { Pencil } from '@lucide/svelte';
 	import type { EditableRoom } from './admin-helpers';
 

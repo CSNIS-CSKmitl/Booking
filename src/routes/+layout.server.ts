@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from "./$types";
-import { env } from "$env/dynamic/private";
-import { isBookingAdmin } from "$lib/roles";
+import { env } from "node:process";
+import { isBookingAdmin } from "#lib/roles";
 
 export const trailingSlash = "ignore";
 

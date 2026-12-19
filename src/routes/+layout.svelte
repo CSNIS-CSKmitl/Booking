@@ -1,13 +1,13 @@
 <script lang="ts">
 	import './layout.css';
-	import { version } from '$app/environment';
+	import { version } from '$app/env';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import favicon from '$lib/assets/favicon.svg';
-	import { AnnouncementCenter, Topbar } from '$lib/components/layout';
+	import favicon from '#lib/assets/favicon.svg';
+	import { AnnouncementCenter, Topbar } from '#lib/components/layout';
 	import { ModeWatcher } from 'mode-watcher';
-	import { Toaster } from '$lib/components/ui/sonner';
-	import { LegalConsent } from '$lib/components/legal';
+	import { Toaster } from '#lib/components/ui/sonner';
+	import { LegalConsent } from '#lib/components/legal';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 

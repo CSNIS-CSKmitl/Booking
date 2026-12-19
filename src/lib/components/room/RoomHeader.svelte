@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AdminLink } from '$lib/components/layout';
+	import { AdminLink } from '#lib/components/layout';
 	interface Props {
 		roomName?: string;
 		roomLocation?: string;

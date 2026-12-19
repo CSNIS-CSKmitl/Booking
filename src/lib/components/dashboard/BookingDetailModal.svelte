@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { parseBookingTimestamp } from '$lib/utils/dashboard-helpers';
+	import { parseBookingTimestamp } from '#lib/utils/dashboard-helpers';
 	import { fade, slide } from 'svelte/transition';
-	import { extractErrorMessage } from '$lib/error';
+	import { extractErrorMessage } from '#lib/error';
 	import { toast } from 'svelte-sonner';
 	import { cancelBookingById, updateBookingFields } from './booking-actions';
 	import type { BookingDisplayItem } from './types';

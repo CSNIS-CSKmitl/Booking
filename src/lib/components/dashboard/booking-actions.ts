@@ -1,4 +1,4 @@
-import { extractErrorMessage } from '$lib/error';
+import { extractErrorMessage } from '#lib/error';
 
 export async function updateBookingFields(
 	bookingId: string,

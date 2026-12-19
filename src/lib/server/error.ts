@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isHttpError, json } from "@sveltejs/kit";
-import type { HandleServerError, RequestEvent } from "@sveltejs/kit";
+import type { RequestEvent } from "@sveltejs/kit";
+import type { HandleServerError } from "@sveltejs/kit/hooks";
 
 export const DEFAULT_SERVICE_NAME = "booking";
 
@@ -210,12 +211,29 @@ export function jsonErrorResponse(options: JsonErrorOptions): Response {
  * Creates a SvelteKit `handleError` hook that logs unexpected errors and returns safe `App.Error` metadata.
  */
 export function createHandleError(service: string = DEFAULT_SERVICE_NAME): HandleServerError {
-  return ({ error, event, status, message }) => {
+  return ({ error, event, kind }) => {
     const requestId =
       event.locals.requestId ??
       event.request.headers.get("x-request-id") ??
       generateRequestId();
     event.locals.requestId = requestId;
+
+    const status =
+      error instanceof AppError
+        ? error.status
+        : isHttpError(error)
+          ? error.status
+          : kind === "framework" || kind === "validation"
+            ? error.status
+            : typeof (error as { status?: unknown })?.status === "number"
+              ? Number((error as { status: number }).status)
+              : 500;
+    const message =
+      kind === "framework" || kind === "validation" || kind === "app"
+        ? error.message
+        : error instanceof Error
+          ? error.message
+          : "";
 
     let code = httpStatusToCode(status);
     let userMessage =

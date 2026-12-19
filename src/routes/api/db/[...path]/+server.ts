@@ -1,6 +1,6 @@
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import type { RequestHandler } from "@sveltejs/kit";
-import { jsonErrorResponse } from "$lib/server/error";
+import { jsonErrorResponse } from "#lib/server/error";
 
 export const trailingSlash = "ignore";
 

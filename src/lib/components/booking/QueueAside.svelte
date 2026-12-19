@@ -1,10 +1,10 @@
 <script lang="ts">
-	import * as Card from "$lib/components/ui/card";
-	import { Badge } from "$lib/components/ui/badge";
-	import { Separator } from "$lib/components/ui/separator";
+	import * as Card from "#lib/components/ui/card";
+	import { Badge } from "#lib/components/ui/badge";
+	import { Separator } from "#lib/components/ui/separator";
 	import { Loader2, MapPin, CheckCircle2, Clock, Users, FileText } from "@lucide/svelte";
-	import { cn } from "$lib/utils";
-	import type { Booking } from "$lib/types";
+	import { cn } from "#lib/utils";
+	import type { Booking } from "#lib/types";
 
 	let {
 		selectedRoomId,

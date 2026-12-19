@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { page } from "$app/state";
-	import { env } from "$env/dynamic/public";
+	import { PUBLIC_POCKETBASE_URL } from "$app/env/public";
 	import {
 		DashboardControls,
 		DashboardFlow,
 		DashboardHeader,
 		MonthlyStatusCalendar
-	} from "$lib/components/dashboard";
-	import { Separator } from "$lib/components/ui/separator";
+	} from "#lib/components/dashboard";
+	import { Separator } from "#lib/components/ui/separator";
 
-	const pocketbaseUrl = env.PUBLIC_POCKETBASE_URL || "";
+	const pocketbaseUrl = PUBLIC_POCKETBASE_URL || "";
 	const user = $derived(page.data.user);
 	const isAdmin = $derived(user?.isAdmin ?? false);
 

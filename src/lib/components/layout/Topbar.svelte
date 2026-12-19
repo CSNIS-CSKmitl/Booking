@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { CalendarPlus, LogOut, LayoutDashboard } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Separator } from '$lib/components/ui/separator';
+	import { Button } from '#lib/components/ui/button';
+	import { Separator } from '#lib/components/ui/separator';
 	import ThemeToggle from './ThemeToggle.svelte';
 	import AdminLink from './AdminLink.svelte';
-	import type { AuthUser } from '$lib/types';
+	import type { AuthUser } from '#lib/types';
 
 	const user = $derived(page.data.user as AuthUser | null);
 

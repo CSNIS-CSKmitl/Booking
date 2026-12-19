@@ -46,10 +46,9 @@ describe("server error helpers", () => {
     } as any;
 
     const internalResult = handleError({
+      kind: "unknown",
       error: new Error("DB password leaked"),
       event,
-      status: 500,
-      message: "Internal Error",
     });
 
     expect(internalResult).toEqual({
@@ -59,10 +58,9 @@ describe("server error helpers", () => {
     });
 
     const appErrResult = handleError({
+      kind: "unknown",
       error: new AppError(403, "FORBIDDEN", "ไม่มีสิทธิ์"),
       event,
-      status: 403,
-      message: "Forbidden",
     });
 
     expect(appErrResult).toEqual({

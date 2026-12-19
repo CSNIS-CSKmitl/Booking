@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Megaphone, ExternalLink, X, ChevronLeft, ChevronRight } from '@lucide/svelte';
-  import { AnnouncementFeed } from '$lib/announcement-feed.svelte';
-  import { announcementPriorityLabels, announcementLink } from '$lib/announcements';
-  import { floodAnnouncement as legacy } from '$lib/flood-announcement';
+  import { AnnouncementFeed } from '#lib/announcement-feed.svelte';
+  import { announcementPriorityLabels, announcementLink } from '#lib/announcements';
+  import { floodAnnouncement as legacy } from '#lib/flood-announcement';
 
   let { open = $bindable(false), userId: _userId }: { open?: boolean; userId?: string | null } = $props();
   let dialog = $state<HTMLDialogElement>();

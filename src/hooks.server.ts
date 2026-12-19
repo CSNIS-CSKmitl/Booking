@@ -1,8 +1,8 @@
-import { getUserRoles, isBookingAdmin } from "$lib/roles";
-import { createHandleError, generateRequestId } from "$lib/server/error";
-import type { Handle } from "@sveltejs/kit";
+import { getUserRoles, isBookingAdmin } from "#lib/roles";
+import { createHandleError, generateRequestId } from "#lib/server/error";
+import type { Handle } from "@sveltejs/kit/hooks";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 
 type AuthUser = {
   id: string;

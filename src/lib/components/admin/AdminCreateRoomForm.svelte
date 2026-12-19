@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { extractErrorMessage } from '$lib/error';
+	import { extractErrorMessage } from '#lib/error';
 	import { toast } from 'svelte-sonner';
 
 	let roomName = $state('');

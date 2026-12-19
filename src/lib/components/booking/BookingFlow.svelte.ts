@@ -1,4 +1,4 @@
-import type { AdvisorFieldMode } from "$lib/roles";
+import type { AdvisorFieldMode } from "#lib/roles";
 import {
   getTodayDate,
   isValidRoomId,
@@ -8,10 +8,10 @@ import {
   validateForm,
   getBookingDateInBangkok,
   getRecurringDates,
-} from "$lib/utils/booking-helpers";
+} from "#lib/utils/booking-helpers";
 import PocketBase from "pocketbase";
-import type { Room, Booking } from "$lib/types";
-import { extractErrorMessage } from "$lib/error";
+import type { Room, Booking } from "#lib/types";
+import { extractErrorMessage } from "#lib/error";
 import { toast } from "svelte-sonner";
 
 export class BookingFlow {

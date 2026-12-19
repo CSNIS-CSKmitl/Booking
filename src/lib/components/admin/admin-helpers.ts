@@ -1,4 +1,4 @@
-import { parseBookingDate } from '$lib/booking-stats';
+import { parseBookingDate } from '#lib/booking-stats';
 
 export const STATUS_TEXT: Record<string, string> = {
 	approved: 'อนุมัติแล้ว',

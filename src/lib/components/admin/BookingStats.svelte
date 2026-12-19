@@ -4,7 +4,7 @@
 		type BookingDrilldownFilter,
 		type BookingTimeRange,
 		type ComputedBookingStats
-	} from '$lib/booking-stats';
+	} from '#lib/booking-stats';
 	import BookingStatsHeader from './BookingStatsHeader.svelte';
 	import BookingStatsSkeleton from './BookingStatsSkeleton.svelte';
 	import BookingTrendChart from './BookingTrendChart.svelte';

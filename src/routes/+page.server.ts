@@ -1,6 +1,6 @@
 import { redirect } from "@sveltejs/kit";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
+import { env } from "node:process";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async () => {

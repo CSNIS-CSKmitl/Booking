@@ -4,11 +4,11 @@ import {
   mapRecord,
   mapRoom,
   calculateDerivedState,
-} from "$lib/utils/room-helpers";
+} from "#lib/utils/room-helpers";
 import PocketBase from "pocketbase";
 import QRCode from "qrcode";
-import type { BookingItem, BookingViewState } from "$lib/types";
-import { extractErrorMessage } from "$lib/error";
+import type { BookingItem, BookingViewState } from "#lib/types";
+import { extractErrorMessage } from "#lib/error";
 import { toast } from "svelte-sonner";
 
 export class RoomFlow {

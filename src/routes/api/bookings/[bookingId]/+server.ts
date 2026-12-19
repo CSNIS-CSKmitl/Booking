@@ -1,12 +1,12 @@
-import { isBookingAdmin } from "$lib/roles";
-import { parseBookingTimestamp } from "$lib/utils/dashboard-helpers";
+import { isBookingAdmin } from "#lib/roles";
+import { parseBookingTimestamp } from "#lib/utils/dashboard-helpers";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { writeAdminAction } from "$lib/server/audit-log";
-import { formatPbError } from "$lib/server/pb-error";
-import { jsonErrorResponse } from "$lib/server/error";
+import { env } from "node:process";
+import { writeAdminAction } from "#lib/server/audit-log";
+import { formatPbError } from "#lib/server/pb-error";
+import { jsonErrorResponse } from "#lib/server/error";
 
 const PB_URL = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
 const PB_ADMIN_EMAIL = env.PB_ADMIN_EMAIL || "";

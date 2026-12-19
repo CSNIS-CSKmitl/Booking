@@ -1,9 +1,9 @@
 ﻿<script lang="ts">
-	import * as Card from "$lib/components/ui/card";
-	import { Label } from "$lib/components/ui/label";
-	import { Input } from "$lib/components/ui/input";
+	import * as Card from "#lib/components/ui/card";
+	import { Label } from "#lib/components/ui/label";
+	import { Input } from "#lib/components/ui/input";
 	import { Calendar, Clock } from "@lucide/svelte";
-	import { cn } from "$lib/utils";
+	import { cn } from "#lib/utils";
 	import { slide } from "svelte/transition";
 
 	let {

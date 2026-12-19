@@ -1,4 +1,4 @@
-import type { Room, Booking } from "$lib/types";
+import type { Room, Booking } from "#lib/types";
 
 const SAFE_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 const MIN_CALENDAR_CELLS = 35; // 5 weeks × 7 days (expands to 42 only when a month spans 6 weeks)

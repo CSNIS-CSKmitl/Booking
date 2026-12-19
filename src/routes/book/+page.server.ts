@@ -1,8 +1,8 @@
 import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { getUserRoles, isStudentRole, getAdvisorFieldMode, canBookOnBehalf, type AdvisorFieldMode } from "$lib/roles";
+import { env } from "node:process";
+import { getUserRoles, isStudentRole, getAdvisorFieldMode, canBookOnBehalf, type AdvisorFieldMode } from "#lib/roles";
 
 /**
  * หน้า /book ต้อง login ก่อนเสมอ — ถ้ายังไม่ได้ login ให้ redirect ไป /login

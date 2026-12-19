@@ -1,4 +1,4 @@
-import type { BookingTrendBucket } from '$lib/booking-stats';
+import type { BookingTrendBucket } from '#lib/booking-stats';
 
 export function formatUpdatedTimestamp(val: string): string {
 	if (!val) return 'ยังไม่อัปเดต';

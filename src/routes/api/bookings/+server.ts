@@ -1,15 +1,15 @@
-import { isBookingAdmin, getUserRoles, formatDisplayRole, isStudentRole, getAdvisorFieldMode, canBookOnBehalf } from "$lib/roles";
+import { isBookingAdmin, getUserRoles, formatDisplayRole, isStudentRole, getAdvisorFieldMode, canBookOnBehalf } from "#lib/roles";
 import {
   resolveBookingRecipients,
   sendBookingNotificationEmail,
-} from "$lib/server/notification";
+} from "#lib/server/notification";
 import { json } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { writeAdminAction } from "$lib/server/audit-log";
-import { formatPbError } from "$lib/server/pb-error";
-import { jsonErrorResponse } from "$lib/server/error";
+import { env } from "node:process";
+import { writeAdminAction } from "#lib/server/audit-log";
+import { formatPbError } from "#lib/server/pb-error";
+import { jsonErrorResponse } from "#lib/server/error";
 
 const PB_URL = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
 // ✅ เปลี่ยนมาดึงรหัสผ่านแอดมินตรงเพื่อไขระบบ Admin ตัวเก่าแทนเหรียญ Token ดิบ

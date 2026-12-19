@@ -4,7 +4,7 @@
 		formatBookingDateTimeRange,
 		type BookingDrilldownFilter,
 		type ComputedBookingStats
-	} from '$lib/booking-stats';
+	} from '#lib/booking-stats';
 	import {
 		STATUS_CLASS,
 		STATUS_TEXT,

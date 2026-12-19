@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Clock, Users, ShieldAlert, CheckCircle2 } from '@lucide/svelte';
-	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Progress } from '$lib/components/ui/progress';
-	import { cn } from '$lib/utils';
-	import type { BookingItem } from '$lib/types';
+	import * as Card from '#lib/components/ui/card';
+	import { Badge } from '#lib/components/ui/badge';
+	import { Progress } from '#lib/components/ui/progress';
+	import { cn } from '#lib/utils';
+	import type { BookingItem } from '#lib/types';
 
 	interface Props {
 		bookingViewState?: 'active' | 'idle';

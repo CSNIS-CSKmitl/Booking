@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { formatBookingDateTimeRange } from '$lib/booking-stats';
+	import * as Dialog from '#lib/components/ui/dialog';
+	import { formatBookingDateTimeRange } from '#lib/booking-stats';
 	import { CalendarDays, DoorOpen, FileText, GraduationCap, User } from '@lucide/svelte';
 	import {
 		STATUS_CLASS,

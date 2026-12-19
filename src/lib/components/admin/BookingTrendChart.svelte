@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { BookingTrendBucket } from '$lib/booking-stats';
+	import type { BookingTrendBucket } from '#lib/booking-stats';
 
 	interface Props {
 		trend: BookingTrendBucket[];

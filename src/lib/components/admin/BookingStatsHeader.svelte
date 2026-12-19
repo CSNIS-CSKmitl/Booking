@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BOOKING_TIME_RANGES, type BookingTimeRange } from '$lib/booking-stats';
+	import { BOOKING_TIME_RANGES, type BookingTimeRange } from '#lib/booking-stats';
 	import { formatUpdatedTimestamp } from './booking-stats-helpers';
 
 	interface Props {
