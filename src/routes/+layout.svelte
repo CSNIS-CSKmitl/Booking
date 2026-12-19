@@ -7,12 +7,16 @@
 	import { AnnouncementCenter, Topbar } from '#lib/components/layout';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '#lib/components/ui/sonner';
+	import { toast } from 'svelte-sonner';
+	import { initGlobalUiFeedback } from '#lib/ui-feedback';
 	import { LegalConsent } from '#lib/components/legal';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 	let isLegalPage = $derived(['/privacy', '/terms'].includes(page.url.pathname.replace(/\/$/, '')));
+
+	$effect(() => initGlobalUiFeedback((msg) => toast.error(msg)));
 
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
