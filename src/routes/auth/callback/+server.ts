@@ -1,4 +1,8 @@
 import { json, redirect } from "@sveltejs/kit";
+import {
+  isAdminOrSuperadmin,
+  syncMissingStaffNames,
+} from "#lib/server/iam-staff-sync";
 import type { RequestHandler } from "./$types";
 import PocketBase from "pocketbase";
 import { env } from "node:process";
@@ -132,6 +136,10 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
       maxAge: 60 * 60 * 24 * 7,
       sameSite: "lax",
     });
+
+    if (isAdminOrSuperadmin((cookiePayload as any)?.record)) {
+      void syncMissingStaffNames();
+    }
   } catch (err) {
     console.error("[auth/callback] OAuth exchange failed:", err);
     const message = err instanceof Error ? err.message : "เข้าสู่ระบบล้มเหลว";
