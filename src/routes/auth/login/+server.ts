@@ -71,9 +71,12 @@ export const GET: RequestHandler = async ({ url, cookies, locals }) => {
 
     // Override redirect_uri in authUrl to our SvelteKit callback
     const targetUrl = new URL(oidcProvider.authURL);
+    if (targetUrl.protocol !== "https:" && !(dev && targetUrl.protocol === "http:")) {
+      throw new Error("Invalid OIDC provider URL protocol");
+    }
     targetUrl.searchParams.set("redirect_uri", redirectUri);
 
-    throw redirect(302, targetUrl.toString());
+    throw redirect(302, targetUrl.toString(), { external: [targetUrl.origin] });
   } catch (err) {
     if (isRedirect(err) || isHttpError(err)) {
       throw err;
