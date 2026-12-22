@@ -6,6 +6,23 @@ import { getUserRoles } from "#lib/roles";
 import { jsonErrorResponse } from "#lib/server/error";
 
 export const GET: RequestHandler = async (event) => {
+  if (!event.locals.user) {
+    return jsonErrorResponse({
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "กรุณาเข้าสู่ระบบก่อนใช้งาน",
+      event,
+    });
+  }
+  if (event.locals.user.hasInvalidRole) {
+    return jsonErrorResponse({
+      status: 403,
+      code: "INVALID_ROLE_CONFIGURATION",
+      message: "Role ของบัญชีไม่ถูกต้อง",
+      event,
+    });
+  }
+
   const pbUrl =
     env.POCKETBASE_URL ??
     env.PUBLIC_POCKETBASE_URL ??

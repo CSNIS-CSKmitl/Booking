@@ -67,6 +67,27 @@ function addIdRole(id: string, set: Set<string>) {
     set.add("super_admin");
   }
   if (id === "000000000000010") set.add("reporter");
+  if (id === "000000000000011") set.add("csnis_member");
+  if (id === "000000000000012") set.add("head_csnis");
+}
+
+export const NON_STANDALONE_ROLES = new Set([
+  "admin",
+  "head",
+  "csnis_member",
+  "reporter",
+  "head_csnis",
+]);
+
+/**
+ * ตรวจสอบว่าบัญชีมีเฉพาะ role เสริม (admin, head, csnis_member, reporter, head_csnis)
+ * โดยไม่มี base role (เช่น students, teachers, staff, guests, super_admin) หรือไม่
+ */
+export function hasInvalidRoleConfiguration(user: any): boolean {
+  if (!user) return false;
+  const roles = getUserRoles(user).filter((r) => !isRawRoleId(r));
+  if (roles.length === 0) return false;
+  return roles.every((r) => NON_STANDALONE_ROLES.has(r));
 }
 
 /**
@@ -101,7 +122,7 @@ export function formatDisplayRole(userOrRoles: any): DisplayRole {
 export function isBookingAdmin(user: any, adminEmail?: string): boolean {
   if (!user) return false;
   if (adminEmail && user.email === adminEmail) return true;
-  if (user.email === "log@cskmitl.com") return true;
+  if (hasInvalidRoleConfiguration(user)) return false;
   const roles = getUserRoles(user);
   return (
     roles.includes("head") ||
@@ -147,11 +168,9 @@ export function getAdvisorFieldMode(user: any): AdvisorFieldMode {
   const roles = getUserRoles(user);
 
   // 1. เจ้าหน้าที่ (Staff) และ แอดมิน (Super Admin) -> ใส่ชื่อเองได้ (ไม่บังคับ)
-  const isSuperAdminOrStaff =
-    user.email === "log@cskmitl.com" ||
-    roles.some((r) =>
-      ["super_admin", "superadmin", "staff"].includes(r),
-    );
+  const isSuperAdminOrStaff = roles.some((r) =>
+    ["super_admin", "superadmin", "staff"].includes(r),
+  );
   if (isSuperAdminOrStaff) {
     return "allow_custom";
   }
@@ -174,6 +193,7 @@ export function getAdvisorFieldMode(user: any): AdvisorFieldMode {
  */
 export function canBookOnBehalf(user: any, adminEmail?: string): boolean {
   if (!user) return false;
+  if (hasInvalidRoleConfiguration(user)) return false;
   if (isBookingAdmin(user, adminEmail)) return true;
   const roles = getUserRoles(user);
   return roles.includes("staff");

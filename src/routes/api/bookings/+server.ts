@@ -21,6 +21,33 @@ const SAFE_ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+const roomBookingLocks = new Map<string, Promise<void>>();
+
+async function withRoomLock<T>(roomId: string, fn: () => Promise<T>): Promise<T> {
+  const prev = roomBookingLocks.get(roomId) ?? Promise.resolve();
+  let release!: () => void;
+  const next = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chained = prev.then(() => next);
+  roomBookingLocks.set(roomId, chained);
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (roomBookingLocks.get(roomId) === chained) {
+      roomBookingLocks.delete(roomId);
+    }
+  }
+}
+
+function getTodayBangkok(): string {
+  const now = new Date();
+  const bangkok = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  return bangkok.toISOString().slice(0, 10);
+}
+
 function isValidRoomId(s: string): boolean {
   return typeof s === "string" && SAFE_ID.test(s);
 }
@@ -88,11 +115,18 @@ function validateBody(
     return { ok: false, error: "รหัสห้อง (roomId) ไม่ถูกต้อง" };
   if (!isValidDate(date))
     return { ok: false, error: "รูปแบบวันที่ไม่ถูกต้อง (ต้องเป็น YYYY-MM-DD)" };
+  if (date < getTodayBangkok()) {
+    return { ok: false, error: "ไม่สามารถจองวันที่ในอดีตได้" };
+  }
   if (!isValidTime(startTime) || !isValidTime(endTime)) {
     return { ok: false, error: "รูปแบบเวลาไม่ถูกต้อง (ต้องเป็น HH:mm)" };
   }
   if (startTime >= endTime) {
     return { ok: false, error: "เวลาเริ่มต้องน้อยกว่าเวลาจบ" };
+  }
+  const endEpoch = Date.parse(`${date}T${endTime}:00+07:00`);
+  if (Number.isFinite(endEpoch) && endEpoch <= Date.now()) {
+    return { ok: false, error: "ไม่สามารถจองช่วงเวลาที่ผ่านไปแล้วได้" };
   }
   if (!title || typeof title !== "string" || !title.trim()) {
     return { ok: false, error: "กรุณากรอกหัวข้อการจอง" };
@@ -313,101 +347,142 @@ export const POST: RequestHandler = async (event) => {
       dates.push(data.date);
     }
 
-    // ดึงคิวการจองเดิมที่อยู่ในช่วงวันที่เพื่อตรวจสอบการทับซ้อน
-    const filter = `field = "${data.roomId}" && date >= "${dates[0]}" && date <= "${dates[dates.length - 1]}" && status != "cancelled"`;
-    let existingBookings;
-    try {
-      existingBookings = await pb.collection("bookings").getFullList({
-        filter,
-        sort: "start_time",
-      });
-    } catch (err) {
-      return jsonErrorResponse({
-        status: 500,
-        code: "BOOKING_CONFLICT_CHECK_FAILED",
-        message: "ไม่สามารถตรวจสอบการทับซ้อนเวลาได้",
-        event,
-        cause: err,
-      });
-    }
+    // ตรวจสอบการทับซ้อน + สร้างรายการจองภายใน per-room mutex เพื่อกัน race condition
+    const createdBookings: any[] = [];
+    const lockedResult = await withRoomLock(data.roomId, async () => {
+      const filter = pb.filter(
+        'field = {:roomId} && date >= {:startDate} && date <= {:endDate} && status != "cancelled"',
+        {
+          roomId: data.roomId,
+          startDate: dates[0],
+          endDate: dates[dates.length - 1],
+        },
+      );
+      let existingBookings;
+      try {
+        existingBookings = await pb.collection("bookings").getFullList({
+          filter,
+          sort: "start_time",
+        });
+      } catch (err) {
+        return jsonErrorResponse({
+          status: 500,
+          code: "BOOKING_CONFLICT_CHECK_FAILED",
+          message: "ไม่สามารถตรวจสอบการทับซ้อนเวลาได้",
+          event,
+          cause: err,
+        });
+      }
 
-    // ตรวจหาความขัดแย้ง (Overlap check)
-    const conflicts: string[] = [];
-    for (const date of dates) {
-      const startISO = `${date}T${data.startTime}:00+07:00`;
-      const endISO = `${date}T${data.endTime}:00+07:00`;
-      const startMs = Date.parse(startISO);
-      const endMs = Date.parse(endISO);
+      // ตรวจหาความขัดแย้ง (Overlap check)
+      const conflicts: string[] = [];
+      for (const date of dates) {
+        const startISO = `${date}T${data.startTime}:00+07:00`;
+        const endISO = `${date}T${data.endTime}:00+07:00`;
+        const startMs = Date.parse(startISO);
+        const endMs = Date.parse(endISO);
 
-      const dayBookings = existingBookings.filter((b) => b.date === date);
-      for (const b of dayBookings) {
-        const bsMs = Date.parse(String(b.start_time).replace(" ", "T"));
-        const beMs = Date.parse(String(b.end_time).replace(" ", "T"));
-        if (Number.isNaN(bsMs) || Number.isNaN(beMs)) continue;
-        if (startMs < beMs && endMs > bsMs) {
-          const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString(
-            "th-TH",
-            {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            },
-          );
-          conflicts.push(`${formattedDate} (ชนการจอง "${b.title}")`);
+        const dayBookings = existingBookings.filter((b) => b.date === date);
+        for (const b of dayBookings) {
+          const bsMs = Date.parse(String(b.start_time).replace(" ", "T"));
+          const beMs = Date.parse(String(b.end_time).replace(" ", "T"));
+          if (Number.isNaN(bsMs) || Number.isNaN(beMs)) continue;
+          if (startMs < beMs && endMs > bsMs) {
+            const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString(
+              "th-TH",
+              {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              },
+            );
+            conflicts.push(`${formattedDate} (ชนการจอง "${b.title}")`);
+          }
         }
       }
+
+      if (conflicts.length > 0) {
+        const showLimit = 3;
+        const listText = conflicts.slice(0, showLimit).join(", ");
+        const suffix =
+          conflicts.length > showLimit
+            ? ` และวันอื่น ๆ อีก ${conflicts.length - showLimit} รายการ`
+            : "";
+        return jsonErrorResponse({
+          status: 409,
+          code: "BOOKING_CONFLICT",
+          message: `ไม่สามารถจองได้เนื่องจากเวลาทับซ้อนในวันที่: ${listText}${suffix}`,
+          event,
+        });
+      }
+
+      let bookerName = locals.user!.name || locals.user!.email;
+      if (canBookOnBehalf(locals.user, PB_ADMIN_EMAIL) && data.customBookerName) {
+        bookerName = data.customBookerName;
+      }
+      const bookerEmail = locals.user!.email;
+
+      try {
+        for (const date of dates) {
+          const startISO = `${date}T${data.startTime}:00+07:00`;
+          const endISO = `${date}T${data.endTime}:00+07:00`;
+
+          const b = await pb.collection("bookings").create({
+            created_by: locals.user!.id,
+            updated_by: locals.user!.id,
+            approved_by: locals.user!.id,
+            approved_at: new Date().toISOString(),
+            field: data.roomId,
+            date: date,
+            start_time: startISO,
+            end_time: endISO,
+            title: data.title,
+            bookerName,
+            bookerEmail,
+            booker_id: locals.user!.id,
+            advisorName: data.advisorName || "",
+            detailLabel: data.notes || "",
+            status: "approved",
+          });
+          createdBookings.push(b);
+        }
+        return null;
+      } catch (err: any) {
+        for (const cb of createdBookings) {
+          try {
+            await pb.collection("bookings").delete(cb.id);
+          } catch (delErr) {
+            console.error(`Rollback delete failed for ${cb.id}:`, delErr);
+          }
+        }
+        const status =
+          typeof err?.status === "number" && err.status >= 400 && err.status < 500
+            ? err.status
+            : 500;
+        const detailMsg =
+          status < 500
+            ? formatPbError(err, "สร้างรายการจองไม่สำเร็จ")
+            : "สร้างรายการจองไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+        return jsonErrorResponse({
+          status,
+          code: "BOOKING_CREATE_FAILED",
+          message: detailMsg,
+          event,
+          cause: err,
+        });
+      }
+    });
+
+    if (lockedResult) {
+      return lockedResult;
     }
 
-    if (conflicts.length > 0) {
-      const showLimit = 3;
-      const listText = conflicts.slice(0, showLimit).join(", ");
-      const suffix =
-        conflicts.length > showLimit
-          ? ` และวันอื่น ๆ อีก ${conflicts.length - showLimit} รายการ`
-          : "";
-      return jsonErrorResponse({
-        status: 409,
-        code: "BOOKING_CONFLICT",
-        message: `ไม่สามารถจองได้เนื่องจากเวลาทับซ้อนในวันที่: ${listText}${suffix}`,
-        event,
-      });
-    }
-
-    // รวมข้อมูลรายละเอียดผู้จองจริง ๆ ที่ได้แกะผ่านคุกกี้ระบบ
-    // ถ้า staff / super_admin / head กรอกชื่อจองแทน (customBookerName) ให้ใช้ชื่อนั้น
-    // ถ้าไม่กรอก (หรือเป็นนักศึกษา/อาจารย์) ให้ใช้ชื่อบัญชีผู้จองเอง
     let bookerName = locals.user.name || locals.user.email;
     if (canBookOnBehalf(locals.user, PB_ADMIN_EMAIL) && data.customBookerName) {
       bookerName = data.customBookerName;
     }
-    const bookerEmail = locals.user.email;
 
-    const createdBookings = [];
     try {
-      // บันทึกแถวข้อมูลลงคลัง PocketBase ทีละวันที่ (แบบ loop ที่สามารถ rollback ได้หากมีบางรายการล้มเหลว)
-      for (const date of dates) {
-        const startISO = `${date}T${data.startTime}:00+07:00`;
-        const endISO = `${date}T${data.endTime}:00+07:00`;
-
-        const b = await pb.collection("bookings").create({
-          created_by: locals.user.id,
-          updated_by: locals.user.id,
-          approved_by: locals.user.id,
-          approved_at: new Date().toISOString(),
-          field: data.roomId,
-          date: date,
-          start_time: startISO,
-          end_time: endISO,
-          title: data.title,
-          bookerName,
-          bookerEmail,
-          booker_id: locals.user.id,
-          advisorName: data.advisorName || "",
-          detailLabel: data.notes || "",
-          status: "approved",
-        });
-        createdBookings.push(b);
-      }
       for (const b of createdBookings) {
         await writeAdminAction({
           actorId: locals.user.id,
@@ -433,15 +508,27 @@ export const POST: RequestHandler = async (event) => {
           );
         }
 
-        let resolvedAdvisorEmail = data.advisorEmail;
-        if (!resolvedAdvisorEmail && data.advisorName) {
+        // Resolve advisor email strictly from verified PocketBase teacher records (never relay to arbitrary client-supplied emails)
+        let resolvedAdvisorEmail = "";
+        if (data.advisorName || data.advisorEmail) {
           try {
             const matchedTeachers = await pb.collection("users").getFullList({
-              filter: `name = "${data.advisorName.replace(/"/g, '\\"')}"`,
+              filter: data.advisorName
+                ? pb.filter("name = {:name}", { name: data.advisorName })
+                : pb.filter("email = {:email}", { email: data.advisorEmail }),
+              expand: "user_type",
               requestKey: null,
             });
-            if (matchedTeachers.length > 0 && matchedTeachers[0].email) {
-              resolvedAdvisorEmail = matchedTeachers[0].email;
+            const verifiedTeacher = matchedTeachers.find((u: any) => {
+              const roles = getUserRoles(u);
+              return (
+                (roles.includes("teachers") || roles.includes("teacher")) &&
+                typeof u.email === "string" &&
+                u.email.includes("@")
+              );
+            });
+            if (verifiedTeacher?.email) {
+              resolvedAdvisorEmail = verifiedTeacher.email;
             }
           } catch (advisorLookupErr) {
             console.warn(
@@ -484,30 +571,8 @@ export const POST: RequestHandler = async (event) => {
       } catch (notifyErr) {
         console.error("[Notification] Error preparing notification:", notifyErr);
       }
-    } catch (err: any) {
-      // Rollback ล้างรายการที่จองไปแล้วในชุดเดียวกันออกเพื่อความเป็นระเบียบ
-      for (const cb of createdBookings) {
-        try {
-          await pb.collection("bookings").delete(cb.id);
-        } catch (delErr) {
-          console.error(`Rollback delete failed for ${cb.id}:`, delErr);
-        }
-      }
-      const status =
-        typeof err?.status === "number" && err.status >= 400 && err.status < 500
-          ? err.status
-          : 500;
-      const detailMsg =
-        status < 500
-          ? formatPbError(err, "สร้างรายการจองไม่สำเร็จ")
-          : "สร้างรายการจองไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
-      return jsonErrorResponse({
-        status,
-        code: "BOOKING_CREATE_FAILED",
-        message: detailMsg,
-        event,
-        cause: err,
-      });
+    } catch (postCreateErr) {
+      console.error("[Booking] Post-create audit error:", postCreateErr);
     }
 
     return json({

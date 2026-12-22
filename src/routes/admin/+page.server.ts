@@ -141,6 +141,17 @@ export const actions: Actions = {
         ? Math.max(0, parseInt(String(seatsVal), 10))
         : null;
     const image_url = String(form.get("image_url") ?? "").trim();
+    if (
+      image_url &&
+      !(
+        (image_url.startsWith("/") && !image_url.startsWith("//")) ||
+        /^https?:\/\//i.test(image_url)
+      )
+    ) {
+      return fail(400, {
+        message: "URL รูปภาพไม่ถูกต้อง (ต้องเป็น http(s) หรือ path ภายใน)",
+      });
+    }
 
     if (!name) return fail(400, { message: "กรุณาระบุชื่อห้อง" });
     if (name.length > 120 || location.length > 160)
@@ -228,6 +239,17 @@ export const actions: Actions = {
           ? Math.max(0, parseInt(String(seatsVal), 10))
           : null;
       const image_url = String(form.get("image_url") ?? "").trim();
+      if (
+        image_url &&
+        !(
+          (image_url.startsWith("/") && !image_url.startsWith("//")) ||
+          /^https?:\/\//i.test(image_url)
+        )
+      ) {
+        return fail(400, {
+          message: "URL รูปภาพไม่ถูกต้อง (ต้องเป็น http(s) หรือ path ภายใน)",
+        });
+      }
       const created = await pb
         .collection("rooms")
         .create({

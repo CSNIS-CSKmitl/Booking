@@ -1,5 +1,13 @@
-import { getUserRoles, isBookingAdmin } from "#lib/roles";
-import { createHandleError, generateRequestId } from "#lib/server/error";
+import {
+  getUserRoles,
+  hasInvalidRoleConfiguration,
+  isBookingAdmin,
+} from "#lib/roles";
+import {
+  createHandleError,
+  generateRequestId,
+  jsonErrorResponse,
+} from "#lib/server/error";
 import type { Handle } from "@sveltejs/kit/hooks";
 import PocketBase from "pocketbase";
 import { env } from "node:process";
@@ -12,7 +20,31 @@ type AuthUser = {
   user_type?: string | string[];
   roles?: string[];
   isAdmin?: boolean;
+  hasInvalidRole?: boolean;
 };
+
+function isAllowedActionForInvalidRole(pathname: string, method: string): boolean {
+  if (
+    pathname === "/auth/logout" ||
+    pathname === "/api/auth/logout" ||
+    pathname === "/auth/callback" ||
+    pathname === "/api/auth/callback" ||
+    pathname === "/auth/login"
+  ) {
+    return true;
+  }
+  if (method === "GET" && (pathname === "/api/announcements" || pathname.startsWith("/api/rooms/"))) {
+    return true;
+  }
+  if (
+    /^\/api\/db\/api\/collections\/users\/(auth-refresh|auth-with-password|auth-with-oauth2|auth-methods)(?:$|\?)/.test(
+      pathname,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
 
 type PbAuthCookie = {
   token: string;
@@ -50,6 +82,10 @@ const PB_ADMIN_PASSWORD = env.PB_ADMIN_PASSWORD ?? "";
 // cache 1 นาที กันยิง PB ซ้ำ
 const userCache = new Map<string, { user: AuthUser; expires: number }>();
 const CACHE_TTL_MS = 60_000;
+
+export function invalidateUserCache(token?: string | null): void {
+  if (token) userCache.delete(token);
+}
 
 // Admin PB client cache (ใช้ดึง user record เพราะ users collection rule มักแคบ)
 // re-auth ทุก 5 นาที กัน token หมดอายุ
@@ -93,11 +129,11 @@ async function fetchFreshUserFromPb(email: string): Promise<AuthUser | null> {
   if (!pb || !email) return null;
 
   try {
-    // escape quote กัน filter injection
-    const safe = email.replace(/"/g, '\\"');
     const fresh = await pb
       .collection("users")
-      .getFirstListItem(`email = "${safe}"`, { expand: "user_type" });
+      .getFirstListItem(pb.filter("email = {:email}", { email }), {
+        expand: "user_type",
+      });
     if (!fresh?.id || !fresh?.email) return null;
     return {
       id: fresh.id,
@@ -111,9 +147,8 @@ async function fetchFreshUserFromPb(email: string): Promise<AuthUser | null> {
   } catch (err) {
     // ลองค้นหาใน admins เผื่อเป็นผู้ดูแลระบบหลัก (PocketBase legacy Admin)
     try {
-      const safe = email.replace(/"/g, '\\"');
       const adminList = await pb.admins.getList(1, 1, {
-        filter: `email = "${safe}"`,
+        filter: pb.filter("email = {:email}", { email }),
       });
       const admin = adminList.items[0];
       if (admin?.id && admin?.email) {
@@ -146,12 +181,19 @@ async function fetchFreshUserFromPb(email: string): Promise<AuthUser | null> {
 const VALID_REQUEST_ID = /^[a-zA-Z0-9_-]{8,64}$/;
 
 function withRequestIdHeader(response: Response, requestId: string): Response {
+  const apply = (h: Headers) => {
+    h.set("x-request-id", requestId);
+    h.set("X-Frame-Options", "SAMEORIGIN");
+    h.set("X-Content-Type-Options", "nosniff");
+    h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    h.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  };
   try {
-    response.headers.set("x-request-id", requestId);
+    apply(response.headers);
     return response;
   } catch {
     const headers = new Headers(response.headers);
-    headers.set("x-request-id", requestId);
+    apply(headers);
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
@@ -197,6 +239,7 @@ async function resolveAuthenticatedUser(
         .authRefresh({ expand: "user_type" });
       if (refreshed?.record?.id && refreshed?.record?.email) {
         const fresh = refreshed.record;
+        const hasInvalidRole = hasInvalidRoleConfiguration(fresh);
         user = {
           id: fresh.id,
           email: fresh.email,
@@ -204,7 +247,8 @@ async function resolveAuthenticatedUser(
           username: fresh.username,
           user_type: fresh.user_type ?? "",
           roles: getUserRoles(fresh),
-          isAdmin: isBookingAdmin(fresh, PB_ADMIN_EMAIL),
+          isAdmin: !hasInvalidRole && isBookingAdmin(fresh, PB_ADMIN_EMAIL),
+          hasInvalidRole,
         };
       }
     } catch (userRefreshErr) {
@@ -256,6 +300,23 @@ export const handle: Handle = async ({ event, resolve }) => {
   const user = await resolveAuthenticatedUser(event.cookies.get("pb_auth"));
   if (user) {
     event.locals.user = user;
+  }
+
+  if (
+    user?.hasInvalidRole &&
+    (event.url.pathname.startsWith("/api/") || event.request.method !== "GET") &&
+    !isAllowedActionForInvalidRole(event.url.pathname, event.request.method)
+  ) {
+    return withRequestIdHeader(
+      jsonErrorResponse({
+        status: 403,
+        code: "INVALID_ROLE_CONFIGURATION",
+        message:
+          "Role ของบัญชีไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มบทบาทหลักให้บัญชี",
+        event,
+      }),
+      requestId,
+    );
   }
 
   const response = await resolve(event);

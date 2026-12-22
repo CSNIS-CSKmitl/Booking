@@ -13,6 +13,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     const redirectTo = url.pathname + url.search;
     throw redirect(302, `/login?redirect=${encodeURIComponent(redirectTo)}`);
   }
+  if (locals.user.hasInvalidRole) {
+    return {
+      teachers: [],
+      isStudent: false,
+      advisorMode: "hidden" as AdvisorFieldMode,
+      allowCustomBooker: false,
+    };
+  }
 
   let teachers: { id: string; name: string; email?: string }[] = [];
   try {

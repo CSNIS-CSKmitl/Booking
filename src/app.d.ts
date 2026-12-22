@@ -8,6 +8,7 @@ type AuthUser = {
   user_type?: string | string[];
   roles?: string[];
   isAdmin?: boolean;
+  hasInvalidRole?: boolean;
 };
 
 declare global {

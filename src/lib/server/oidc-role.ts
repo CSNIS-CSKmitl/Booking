@@ -14,8 +14,6 @@ const ROLE_MAP: Record<string, string> = {
   guest: "000000000000003",
   guests: "000000000000003",
   staff: "000000000000004",
-  reporter: "000000000000010",
-  csnis_member: "000000000000011",
 };
 
 export interface OidcMeta {

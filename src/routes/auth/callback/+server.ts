@@ -66,10 +66,14 @@ export const POST: RequestHandler = async (event) => {
   cookies.set("pb_auth", JSON.stringify(cookiePayload), {
     path: "/",
     secure: !dev,
-    httpOnly: false,
+    httpOnly: true,
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 7,
   });
+
+  if (isAdminOrSuperadmin(record)) {
+    void syncMissingStaffNames();
+  }
 
   return json({ ok: true });
 };
@@ -121,7 +125,13 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
       trustRawUser: true,
     });
 
-    next = cookies.get("pb_oauth_next") || "/book";
+    const rawNext = cookies.get("pb_oauth_next") || "/book";
+    next =
+      rawNext.startsWith("/") &&
+      !rawNext.startsWith("//") &&
+      !rawNext.startsWith("/\\")
+        ? rawNext
+        : "/book";
     cookies.delete("pb_oauth_next", { path: "/" });
 
     const cookiePayload = {
@@ -132,12 +142,12 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
     cookies.set("pb_auth", JSON.stringify(cookiePayload), {
       path: "/",
       secure: !dev,
-      httpOnly: false,
+      httpOnly: true,
       maxAge: 60 * 60 * 24 * 7,
       sameSite: "lax",
     });
 
-    if (isAdminOrSuperadmin((cookiePayload as any)?.record)) {
+    if (isAdminOrSuperadmin(record)) {
       void syncMissingStaffNames();
     }
   } catch (err) {

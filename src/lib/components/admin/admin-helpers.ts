@@ -57,7 +57,11 @@ export function exportBookingsToCsv(filteredBookings: any[]): void {
 
 	const escapeCsv = (val: unknown) => {
 		if (val === null || val === undefined) return '""';
-		const s = String(val).replace(/"/g, '""');
+		let raw = String(val);
+		if (/^[=+\-@\t\r]/.test(raw)) {
+			raw = `'${raw}`;
+		}
+		const s = raw.replace(/"/g, '""');
 		return `"${s}"`;
 	};
 

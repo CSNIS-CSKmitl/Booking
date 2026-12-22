@@ -4,7 +4,7 @@
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
-	import { AnnouncementCenter, Topbar } from '#lib/components/layout';
+	import { AnnouncementCenter, InvalidRolePage, Topbar } from '#lib/components/layout';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '#lib/components/ui/sonner';
 	import { toast } from 'svelte-sonner';
@@ -14,7 +14,15 @@
 	import type { Snippet } from 'svelte';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
-	let isLegalPage = $derived(['/privacy', '/terms'].includes(page.url.pathname.replace(/\/$/, '')));
+	let cleanPath = $derived(page.url.pathname.replace(/\/$/, '') || '/');
+	let isLegalPage = $derived(['/privacy', '/terms'].includes(cleanPath));
+	let isPublicKiosk = $derived(
+		cleanPath === '/login' ||
+			isLegalPage ||
+			cleanPath.startsWith('/dashboard/') ||
+			cleanPath.startsWith('/room'),
+	);
+	let isInvalidRole = $derived(Boolean(data.user?.hasInvalidRole && !isPublicKiosk));
 
 	$effect(() => initGlobalUiFeedback((msg) => toast.error(msg)));
 
@@ -38,16 +46,20 @@
 
 <ModeWatcher defaultMode="light" />
 <Toaster position="top-center" richColors />
-{#if !page.url.pathname.startsWith('/dashboard/') && !page.url.pathname.startsWith('/room')}
+{#if !page.url.pathname.startsWith('/dashboard/') && !page.url.pathname.startsWith('/room') && !isInvalidRole}
 	<AnnouncementCenter />
 {/if}
 
 <!-- <Topbar /> -->
 <div class="flex min-h-screen flex-col">
 	<div class="flex-1">
-		{#key page.url.pathname}
-			<div class="animate-page-enter">{@render children()}</div>
-		{/key}
+		{#if isInvalidRole}
+			<InvalidRolePage email={data.user?.email ?? ''} roles={data.user?.roles ?? []} />
+		{:else}
+			{#key page.url.pathname}
+				<div class="animate-page-enter">{@render children()}</div>
+			{/key}
+		{/if}
 	</div>
 	<footer class="border-t border-border bg-background px-4 py-3 text-center text-[11px] text-muted-foreground">
         <span>© {new Date().getFullYear()} · <a href="https://github.com/techasit5415" target="_blank" rel="noopener noreferrer" class="hover:text-foreground hover:underline">นาย เตชสิทธิ์ วาณิชภัทรกุล</a> · <span class="font-mono tabular-nums" title="Semantic Versioning: MAJOR.MINOR.PATCH">v{version}</span></span>

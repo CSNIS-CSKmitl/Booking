@@ -4,42 +4,65 @@ import { jsonErrorResponse } from "#lib/server/error";
 
 export const trailingSlash = "ignore";
 
+function normalizeSubPath(pathname: string): string | null {
+  let decoded = pathname.replace(/^\/api\/db/, "") || "/";
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    return null;
+  }
+  if (decoded.includes("\0") || decoded.includes("\\")) return null;
+  const segments = decoded.split("/");
+  const normalized: string[] = [];
+  for (const seg of segments) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") return null;
+    normalized.push(seg);
+  }
+  return "/" + normalized.join("/");
+}
+
+function isAllowedDbPath(subPath: string, method: string): boolean {
+  if (
+    subPath === "/api/realtime" ||
+    subPath === "/api/oauth2-redirect" ||
+    subPath === "/api/collections/users/auth-methods" ||
+    subPath === "/api/collections/users/auth-with-oauth2" ||
+    subPath === "/api/collections/users/auth-refresh"
+  ) {
+    return true;
+  }
+  if (
+    method === "GET" &&
+    (/^\/api\/collections\/rooms\/records(?:\/[a-zA-Z0-9_-]+)?$/.test(subPath) ||
+      /^\/api\/collections\/bookings\/records(?:\/[a-zA-Z0-9_-]+)?$/.test(subPath))
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export const fallback: RequestHandler = async (event) => {
-  const { request, fetch } = event;
+  const { request, fetch, cookies } = event;
   const pbUrl =
     env.POCKETBASE_URL ??
     env.PUBLIC_POCKETBASE_URL ??
     "http://192.168.15.14:8080";
   const url = new URL(request.url);
 
-  // Match the subpath after /api/db
-  let subPath = (url.pathname.replace(/^\/api\/db/, "") || "/").replace(/\/{2,}/g, "/");
-  if (
-    subPath === "/api/collections" ||
-    subPath.startsWith("/api/collections/_superusers") ||
-    subPath.startsWith("/api/_superusers") ||
-    subPath.startsWith("/api/admins") ||
-    subPath.startsWith("/api/settings") ||
-    subPath.startsWith("/api/backups") ||
-    subPath.startsWith("/api/crons") ||
-    subPath.startsWith("/api/filesystem") ||
-    subPath.startsWith("/api/logs")
-  ) {
+  const subPath = normalizeSubPath(url.pathname);
+  if (!subPath || !isAllowedDbPath(subPath, request.method)) {
     return new Response(null, { status: 404 });
-  }
-  // PocketBase admin/oauth redirect strictly requires trailing slash for /_/
-  if (subPath === "/_") {
-    subPath = "/_/";
   }
 
   const targetUrl = `${pbUrl.replace(/\/+$/, "")}${subPath}${url.search}`;
 
-  // Clone the headers from the incoming request, omitting connection/encoding/host
   const headers = new Headers();
   for (const [key, value] of request.headers.entries()) {
     if (
       ![
         "host",
+        "cookie",
         "accept-encoding",
         "content-length",
         "connection",
@@ -50,10 +73,33 @@ export const fallback: RequestHandler = async (event) => {
     }
   }
 
-  try {
-    const body = request.body ? request.body : undefined;
+  // Forward verified httpOnly session token only for allowed read-only room/booking queries
+  if (
+    request.method === "GET" &&
+    !headers.has("authorization") &&
+    (subPath.startsWith("/api/collections/rooms/") ||
+      subPath.startsWith("/api/collections/bookings/"))
+  ) {
+    const rawCookie = cookies.get("pb_auth");
+    if (rawCookie) {
+      try {
+        const parsed = JSON.parse(rawCookie);
+        if (typeof parsed?.token === "string" && parsed.token) {
+          headers.set("authorization", parsed.token);
+        }
+      } catch {
+        // Ignore malformed cookie
+      }
+    }
+  }
 
-    let upstream = await fetch(targetUrl, {
+  try {
+    const body =
+      request.method !== "GET" && request.method !== "HEAD" && request.body
+        ? request.body
+        : undefined;
+
+    const upstream = await fetch(targetUrl, {
       method: request.method,
       headers,
       body,
@@ -62,28 +108,17 @@ export const fallback: RequestHandler = async (event) => {
       duplex: body ? "half" : undefined,
     });
 
-    // If PocketBase tries to redirect /_ to /_/, follow it internally to prevent redirect loops
-    if ([301, 302, 307, 308].includes(upstream.status)) {
-      const loc = upstream.headers.get("location");
-      if (loc === "/_/" || loc === "/_" || loc?.endsWith("/_/")) {
-        upstream = await fetch(`${pbUrl.replace(/\/+$/, "")}/_/${url.search}`, {
-          method: "GET",
-          headers,
-        });
-      }
-    }
-
     const responseHeaders = new Headers(upstream.headers);
     for (const key of [
       "content-encoding",
       "content-length",
       "connection",
       "transfer-encoding",
+      "set-cookie",
     ]) {
       responseHeaders.delete(key);
     }
 
-    // Rewrite Location header if PocketBase issues a redirect anywhere else
     const location = responseHeaders.get("location");
     if (location) {
       const cleanPb = pbUrl.replace(/\/+$/, "");
@@ -98,7 +133,6 @@ export const fallback: RequestHandler = async (event) => {
       responseHeaders.get("content-type")?.includes("text/html") ?? false;
     const responseBody = isHtml ? await upstream.arrayBuffer() : upstream.body;
 
-    // Return the response back to the client
     return new Response(responseBody, {
       status: upstream.status,
       headers: responseHeaders,
